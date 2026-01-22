@@ -6,6 +6,7 @@ import {
   clickToCopy,
   first,
   sum,
+  rollD66,
 } from "../../utils";
 import { RollColor } from "./types";
 import { DiceView } from "./view";
@@ -39,6 +40,10 @@ export class Dice {
       case "d100":
         this.max = 100;
         break;
+      case "d66":
+        this.min = 11;
+        this.max = 66;
+        break;
       case "dF":
         this.min = -1;
         this.max = 1;
@@ -59,7 +64,7 @@ export class Dice {
   }
 
   addResult(color: RollColor) {
-    let value = random(this.min, this.max);
+    let value = this.type === "d66" ? rollD66() : random(this.min, this.max);
 
     this.view.rolls[this.type] = this.view.rolls[this.type] || [];
     const rollIndex = this.view.rolls[this.type].length;
@@ -73,7 +78,7 @@ export class Dice {
     let i = 0;
     const reroll = () => {
       if (this.view.rolls[this.type][rollIndex]) {
-        value = random(this.min, this.max, value);
+        value = this.type === "d66" ? rollD66() : random(this.min, this.max, value);
         this.view.rolls[this.type][rollIndex][0] = value;
         valueEl.setText(this.format(value));
         if (this.type === "dF") {

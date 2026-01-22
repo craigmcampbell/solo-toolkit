@@ -12,29 +12,73 @@ import {
   CustomTableTemplate,
   CustomTable,
   CustomTableCurves,
+  D66ValidationResult,
 } from "./types";
 import { SoloToolkitSettings } from "../../settings/index";
 
+/**
+ * Detects if a filename indicates a d66 table
+ * @param filename The filename to check
+ * @returns true if the filename contains "d66" (case-insensitive)
+ */
+export const isD66Filename = (filename: string): boolean => {
+  return /d66/i.test(filename);
+};
+
+/**
+ * Detects if a line starts with a d66 number prefix
+ * @param line The line to check
+ * @returns true if the line starts with a valid d66 number (11-66) followed by a separator
+ */
+export const hasD66Prefix = (line: string): boolean => {
+  return /^[1-6][1-6][\s.\-:)]/.test(line.trim());
+};
+
+/**
+ * Strips the d66 number prefix from a line if present
+ * @param line The line to process
+ * @returns The line with the d66 prefix removed, or the original line if no prefix exists
+ */
+export const stripD66Prefix = (line: string): string => {
+  return line.trim().replace(/^[1-6][1-6][\s.\-:)]+/, "").trim();
+};
+
 export const parseFileContent = (
   content: string,
-  settings: SoloToolkitSettings
+  settings: SoloToolkitSettings,
+  filename?: string
 ): {
   mode: CustomTableMode;
   templates: CustomTableTemplate[];
   values: CustomTable;
   curves: CustomTableCurves;
+  d66Validation: D66ValidationResult;
 } => {
   let mode: CustomTableMode = "default";
   const templates: CustomTableTemplate[] = [];
   const values: CustomTable = { [DEFAULT]: [] };
   const curves: CustomTableCurves = {};
 
+  // Initialize d66 validation result
+  const d66Validation: D66ValidationResult = {
+    isD66Table: filename ? isD66Filename(filename) : false,
+    isValid: true,
+    entryCount: 0,
+  };
+
   if (!content) {
+    // Validate d66 table even if empty
+    if (d66Validation.isD66Table) {
+      d66Validation.isValid = false;
+      d66Validation.errorMessage = `d66 table requires exactly 36 entries, found 0`;
+    }
+    
     return {
       mode,
       templates,
       values,
       curves,
+      d66Validation,
     };
   }
 
@@ -224,11 +268,58 @@ export const parseFileContent = (
     }
   }
 
+  // Validate d66 table if detected
+  if (d66Validation.isD66Table) {
+    // Count entries in the DEFAULT section (excluding weighted duplicates)
+    // We need to count the original entries before weight expansion
+    const allLines = content.split("\n");
+    let entryCount = 0;
+    let inFrontmatter = false;
+    
+    for (let i = 0; i < allLines.length; i++) {
+      const line = allLines[i].trim();
+      
+      // Handle frontmatter
+      if (i === 0 && line === "---") {
+        inFrontmatter = true;
+        continue;
+      }
+      if (inFrontmatter && line === "---") {
+        inFrontmatter = false;
+        continue;
+      }
+      if (inFrontmatter) {
+        continue;
+      }
+      
+      // Skip blank lines
+      if (!line) {
+        continue;
+      }
+      
+      // Skip headers
+      if (line.startsWith("#")) {
+        continue;
+      }
+      
+      // Count this as an entry
+      entryCount++;
+    }
+    
+    d66Validation.entryCount = entryCount;
+    
+    if (entryCount !== 36) {
+      d66Validation.isValid = false;
+      d66Validation.errorMessage = `d66 table requires exactly 36 entries, found ${entryCount}`;
+    }
+  }
+
   return {
     mode,
     templates,
     values,
     curves,
+    d66Validation,
   };
 };
 

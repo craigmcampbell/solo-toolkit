@@ -28,6 +28,7 @@ export class DiceView {
       d10: new Dice(this, "d10"),
       d12: new Dice(this, "d12"),
       d20: new Dice(this, "d20"),
+      d66: new Dice(this, "d66"),
       d100: new Dice(this, "d100"),
       dF: new Dice(this, "dF"),
     };

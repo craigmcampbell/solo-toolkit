@@ -11,9 +11,11 @@ import {
   getDefaultDictionary,
   curveValues,
   replaceAsync,
+  rollD66,
+  d66ToIndex,
 } from "../../utils";
 import { DEFAULT } from "./constants";
-import { parseFileContent, parseKeyWithCurve } from "./parser";
+import { parseFileContent, parseKeyWithCurve, stripD66Prefix } from "./parser";
 import {
   CustomTableMode,
   CustomTableTemplate,
@@ -27,6 +29,8 @@ export class CustomDict {
   private templates: CustomTableTemplate[] = [];
   private values: CustomTable = { [DEFAULT]: [] };
   private curves: CustomTableCurves = { [DEFAULT]: 1 };
+  private isD66Table: boolean = false;
+  private d66ValidationError?: string;
 
   constructor(private view: WordView, private tabName: string) {}
 
@@ -40,7 +44,7 @@ export class CustomDict {
   ) {
     const [_, defaultCurve] = parseKeyWithCurve(file.basename);
     this.view.view.app.vault.cachedRead(file).then((content: string) => {
-      const parsed = parseFileContent(content, this.view.view.settings);
+      const parsed = parseFileContent(content, this.view.view.settings, file.basename);
       this.mode = parsed.mode;
       this.templates = parsed.templates;
       this.values = parsed.values;
@@ -48,6 +52,12 @@ export class CustomDict {
         ...parsed.curves,
         [DEFAULT]: defaultCurve,
       };
+
+      // Store d66 validation state
+      this.isD66Table = parsed.d66Validation.isD66Table;
+      if (this.isD66Table && !parsed.d66Validation.isValid) {
+        this.d66ValidationError = parsed.d66Validation.errorMessage;
+      }
 
       if (this.mode === "default") {
         this.view.customTables.push({
@@ -61,6 +71,11 @@ export class CustomDict {
   }
 
   async generateWord(): Promise<string[]> {
+    // Check for d66 validation errors first
+    if (this.isD66Table && this.d66ValidationError) {
+      return [this.d66ValidationError];
+    }
+
     if (this.mode === "default") {
       if (this.templates.length) {
         const template = randomFrom(this.templates);
@@ -114,7 +129,24 @@ export class CustomDict {
         }
         return results;
       } else {
-        return [randomFrom(this.getValuesForKeys(DEFAULT))];
+        // Handle d66 table rolling
+        if (this.isD66Table) {
+          const d66Value = rollD66();
+          const index = d66ToIndex(d66Value);
+          const values = this.getValuesForKeys(DEFAULT);
+          
+          if (index >= 0 && index < values.length) {
+            const entry = values[index];
+            // Strip d66 prefix if present to avoid duplication
+            const cleanEntry = stripD66Prefix(entry);
+            // Format result with d66 value
+            return [`[${d66Value}] ${cleanEntry}`];
+          } else {
+            return [`Error: d66 roll ${d66Value} out of range`];
+          }
+        } else {
+          return [randomFrom(this.getValuesForKeys(DEFAULT))];
+        }
       }
     } else if (this.mode === "cutup") {
       const words = this.values[DEFAULT];
@@ -302,7 +334,8 @@ export class CustomDict {
           if (child instanceof TFile && child.extension === "md") {
             const fileContent = parseFileContent(
               await vault.cachedRead(child),
-              this.view.view.settings
+              this.view.view.settings,
+              child.basename
             );
             values.push(fileContent.values[DEFAULT].join("\n"));
           }
@@ -337,7 +370,8 @@ export class CustomDict {
       if (file instanceof TFile && file.extension === "md") {
         const fileContent = parseFileContent(
           await vault.cachedRead(file),
-          this.view.view.settings
+          this.view.view.settings,
+          file.basename
         );
         if (section) {
           section = findWordKey(fileContent.values, section);

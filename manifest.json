@@ -1,10 +1,10 @@
 {
-    "id": "solo-rpg-toolkit",
-    "name": "Solo RPG Toolkit",
-    "version": "0.7.12",
+    "id": "craig-rpg-toolkit",
+    "name": "Craig's RPG Toolkit",
+    "version": "0.8.0",
     "minAppVersion": "1.5.11",
     "description": "Random generator tools geared towards solo TTRPG gameplay",
-    "author": "Alex Kurowski",
-    "authorUrl": "https://github.com/alexkurowski",
+    "author": "Craig Campbell",
+    "authorUrl": "https://github.com/craigmcampbell",
     "isDesktopOnly": false
 }

@@ -44,3 +44,24 @@ export const randomFrom = <T>(values: T[], not: T | null = null): T => {
     return result;
   }
 };
+
+// d66 rolling: rolls 2d6 and combines as tens/ones digits (11-66)
+export const rollD66 = (): number => {
+  const tens = roll(6);
+  const ones = roll(6);
+  return tens * 10 + ones;
+};
+
+// Maps d66 result (11-66) to array index (0-35)
+export const d66ToIndex = (d66Value: number): number => {
+  const tens = Math.floor(d66Value / 10);
+  const ones = d66Value % 10;
+  return (tens - 1) * 6 + (ones - 1);
+};
+
+// Maps array index (0-35) to d66 result (11-66)
+export const indexToD66 = (index: number): number => {
+  const tens = Math.floor(index / 6) + 1;
+  const ones = (index % 6) + 1;
+  return tens * 10 + ones;
+};

@@ -1,12 +1,16 @@
 {
-  "name": "alexkurowski/solo-toolkit",
-  "version": "0.7.12",
-  "description": "Solo RPG toolkit for Obsidian (https://obsidian.md)",
+  "name": "craig-rpg-toolkit",
+  "version": "0.8.0",
+  "description": "Craig's RPG toolkit for Obsidian (https://obsidian.md)",
   "main": "./dist/api.js",
   "scripts": {
     "dev": "node esbuild.config.mjs watch",
+    "dev:vault": "node esbuild.config.mjs watch vault",
     "build": "tsc --noEmit -skipLibCheck && node esbuild.config.mjs",
+    "build:vault": "tsc --noEmit -skipLibCheck && node esbuild.config.mjs vault",
     "deploy": "rm -rf ./dist/solo-rpg-toolkit && mkdir -p dist/solo-rpg-toolkit && cp dist/main.js dist/solo-rpg-toolkit && cp dist/styles.css dist/solo-rpg-toolkit && cp manifest.json dist/solo-rpg-toolkit",
+    "test": "vitest --run",
+    "test:watch": "vitest",
     "lint": "tsc --noEmit && eslint ./src",
     "version": "ruby tasks/version.rb",
     "release": "ruby tasks/release.rb"
@@ -17,18 +21,21 @@
   "devDependencies": {
     "@codemirror/language": "^6.10.1",
     "@eslint/js": "^9.2.0",
-    "@types/node": "^16.11.6",
+    "@types/node": "^22.19.7",
     "@typescript-eslint/eslint-plugin": "5.29.0",
     "@typescript-eslint/parser": "5.29.0",
+    "@vitest/ui": "^4.0.17",
     "builtin-modules": "3.3.0",
     "esbuild": "0.17.3",
     "esbuild-sass-plugin": "^2.2.6",
     "eslint": "^8.57.0",
+    "fast-check": "^4.5.3",
     "globals": "^15.1.0",
     "obsidian": "latest",
     "sass": "^1.76.0",
     "tslib": "2.4.0",
-    "typescript": "4.7.4",
-    "typescript-eslint": "^7.8.0"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^7.8.0",
+    "vitest": "^4.0.17"
   }
 }

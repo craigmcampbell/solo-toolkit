@@ -24,3 +24,10 @@ export interface CustomTableCategory {
   values: CustomTable;
   curves: CustomTableCurves;
 }
+
+export interface D66ValidationResult {
+  isD66Table: boolean;
+  isValid: boolean;
+  entryCount: number;
+  errorMessage?: string;
+}
