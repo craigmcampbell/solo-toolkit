@@ -1,5 +1,5 @@
-import { SyntaxNode } from "@lezer/common";
-import { EditorView } from "@codemirror/view";
+import { SyntaxNode } from '@lezer/common';
+import { EditorView } from '@codemirror/view';
 
 export const focusOnNode = (view: EditorView, node: SyntaxNode) => {
   const pos = node.to;

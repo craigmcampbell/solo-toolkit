@@ -1,5 +1,5 @@
-import { random } from "../dice";
-import { Oracle, BaseOracle } from "./shared";
+import { random } from '../dice';
+import { Oracle, BaseOracle } from './shared';
 
 const chart: Record<string, number[][]> = {
   certain: [
@@ -13,7 +13,7 @@ const chart: Record<string, number[][]> = {
     [20, 99, 101],
     [20, 99, 101],
   ],
-  "nearly certain": [
+  'nearly certain': [
     [7, 35, 88],
     [10, 50, 91],
     [13, 65, 94],
@@ -24,7 +24,7 @@ const chart: Record<string, number[][]> = {
     [20, 99, 101],
     [20, 99, 101],
   ],
-  "very likely": [
+  'very likely': [
     [5, 25, 86],
     [7, 35, 88],
     [10, 50, 91],
@@ -46,7 +46,7 @@ const chart: Record<string, number[][]> = {
     [18, 90, 99],
     [19, 95, 100],
   ],
-  "50/50": [
+  '50/50': [
     [2, 10, 83],
     [3, 15, 84],
     [5, 25, 86],
@@ -68,7 +68,7 @@ const chart: Record<string, number[][]> = {
     [15, 75, 96],
     [17, 85, 98],
   ],
-  "very unlikely": [
+  'very unlikely': [
     [0, 1, 81],
     [1, 5, 82],
     [2, 10, 83],
@@ -79,7 +79,7 @@ const chart: Record<string, number[][]> = {
     [13, 65, 94],
     [15, 75, 96],
   ],
-  "nearly impossible": [
+  'nearly impossible': [
     [0, 1, 81],
     [0, 1, 81],
     [1, 5, 82],
@@ -116,16 +116,27 @@ export class MythicOracle extends BaseOracle implements Oracle {
   getAnswer(variant: string): string {
     const r = this.roll(); // roll
     const s = r % 10; // single
-    const odds = chart[variant][this.factor - 1];
-    const yn = r <= odds[1];
-    const ex = r <= odds[0] || r >= odds[2];
+    const chartVariant = chart[variant];
+    if (chartVariant === undefined) {
+      throw new Error(`Invalid variant: ${variant}`);
+    }
+    const odds = chartVariant[this.factor - 1];
+    if (odds === undefined) {
+      throw new Error(`Invalid factor: ${this.factor}`);
+    }
+    const oddsYes = odds[1];
+    const oddsExLow = odds[0];
+    const oddsExHigh = odds[2];
+    if (oddsYes === undefined || oddsExLow === undefined || oddsExHigh === undefined) {
+      throw new Error('Invalid odds configuration');
+    }
+    const yn = r <= oddsYes;
+    const ex = r <= oddsExLow || r >= oddsExHigh;
     const ev = doubles.includes(r) && s <= this.factor;
     return this.formatAnswer(
-      [
-        ex ? this.getWord("extreme") : "",
-        this.getWord(yn ? "yes" : "no"),
-        ev ? `, ${this.getWord("event")}` : "",
-      ].join(" ")
+      [ex ? this.getWord('extreme') : '', this.getWord(yn ? 'yes' : 'no'), ev ? `, ${this.getWord('event')}` : ''].join(
+        ' ',
+      ),
     );
   }
 

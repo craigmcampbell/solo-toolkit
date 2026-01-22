@@ -10,12 +10,7 @@ export const random = (min: number, max: number, not = NaN): number => {
 
 export const roll = (max: number, not = -1): number => random(1, max, not);
 
-export const nrandom = (
-  quantity: number,
-  min: number,
-  max: number,
-  not = NaN
-): number => {
+export const nrandom = (quantity: number, min: number, max: number, not = NaN): number => {
   let result = not;
   while (result === not || Number.isNaN(result)) {
     result = 0;
@@ -26,20 +21,34 @@ export const nrandom = (
   return result;
 };
 
-export const nroll = (quantity: number, max: number, not = -1): number =>
-  nrandom(quantity, 1, max, not);
+export const nroll = (quantity: number, max: number, not = -1): number => nrandom(quantity, 1, max, not);
 
 export const randomFrom = <T>(values: T[], not: T | null = null): T => {
   if (!values?.length) {
-    return values[0];
+    const value = values[0];
+    if (value === undefined) {
+      throw new Error('Cannot select from empty array');
+    }
+    return value;
   } else if (values.length <= 1) {
-    return values[0];
+    const value = values[0];
+    if (value === undefined) {
+      throw new Error('Cannot select from empty array');
+    }
+    return value;
   } else if (not === null) {
-    return values[random(0, values.length - 1)];
+    const value = values[random(0, values.length - 1)];
+    if (value === undefined) {
+      throw new Error('Random selection returned undefined');
+    }
+    return value;
   } else {
-    let result: T = not;
+    let result: T | undefined = not;
     while (result === not) {
       result = values[random(0, values.length - 1)];
+    }
+    if (result === undefined) {
+      throw new Error('Random selection returned undefined');
     }
     return result;
   }

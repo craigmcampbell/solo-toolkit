@@ -1,4 +1,4 @@
-import { Menu, MenuItem } from "obsidian";
+import { Menu, MenuItem } from 'obsidian';
 
 export type DomOptions = {
   onFocus?: () => void;

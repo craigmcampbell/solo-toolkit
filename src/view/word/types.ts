@@ -14,7 +14,7 @@ export interface CustomTableCurves {
   [section: string]: number;
 }
 
-export type CustomTableMode = "default" | "cutup" | "markov";
+export type CustomTableMode = 'default' | 'cutup' | 'markov';
 
 export interface CustomTableCategory {
   path: string[];

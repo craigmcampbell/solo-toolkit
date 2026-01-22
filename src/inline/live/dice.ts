@@ -1,7 +1,7 @@
-import { SyntaxNode } from "@lezer/common";
-import { EditorView, WidgetType } from "@codemirror/view";
-import { DICE_REGEX, DiceWidgetBase } from "../base";
-import { focusOnNode } from "./shared";
+import { SyntaxNode } from '@lezer/common';
+import { EditorView, WidgetType } from '@codemirror/view';
+import { DICE_REGEX, DiceWidgetBase } from '../base';
+import { focusOnNode } from './shared';
 
 export { DICE_REGEX };
 

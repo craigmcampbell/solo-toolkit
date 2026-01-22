@@ -1,4 +1,4 @@
-import { TFile, Vault } from "obsidian";
+import { TFile, Vault } from 'obsidian';
 
 export const replaceInFile = (opts: {
   vault: Vault;
@@ -10,25 +10,21 @@ export const replaceInFile = (opts: {
   replaceIndex: number;
 }) => {
   opts.vault.process(opts.file, (content: string): string => {
-    const lines = content.split("\n");
+    const lines = content.split('\n');
 
-    const regex = new RegExp(opts.regex, "g");
+    const regex = new RegExp(opts.regex, 'g');
     let matchIndex = 0;
 
     lookup: {
       for (let i = opts.lineStart; i <= opts.lineEnd; i++) {
-        for (
-          let match = regex.exec(lines[i]);
-          match !== null;
-          match = regex.exec(lines[i])
-        ) {
+        const line = lines[i];
+        if (line === undefined) continue;
+        for (let match = regex.exec(line); match !== null; match = regex.exec(line)) {
           if (matchIndex < opts.replaceIndex) {
             matchIndex++;
           } else if (matchIndex === opts.replaceIndex) {
             lines[i] =
-              lines[i].substring(0, match.index) +
-              opts.newValue +
-              lines[i].substring(match.index + match[0].length);
+              line.substring(0, match.index) + opts.newValue + line.substring(match.index + match[0].length);
             break lookup;
           }
         }
@@ -37,6 +33,6 @@ export const replaceInFile = (opts: {
       // console.error("Match index not found")
     }
 
-    return lines.join("\n");
+    return lines.join('\n');
   });
 };

@@ -14,7 +14,12 @@ export class PluginSettingTab {}
 export class Setting {}
 export class Component {}
 export class MarkdownRenderer {
-  static async renderMarkdown(md: string, el: HTMLElement, sourcePath: string, component: Component) {
+  static async renderMarkdown(
+    md: string,
+    el: HTMLElement,
+    sourcePath: string,
+    component: Component
+  ) {
     // Mock implementation
     el.innerHTML = md;
   }

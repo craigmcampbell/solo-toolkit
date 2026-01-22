@@ -1,1 +1,1 @@
-export { DiceView } from "./view";
+export { DiceView } from './view';

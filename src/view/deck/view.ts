@@ -1,26 +1,26 @@
-import { ButtonComponent, setTooltip, TFolder } from "obsidian";
-import { SoloToolkitView as View } from "../index";
-import { clickToCopyImage, clickToCopy, exportDeck } from "../../utils";
-import { defaultDeckImages } from "../../icons";
-import { TabSelect } from "../shared/tabselect";
-import { Deck } from "./deck";
-import { DrawType, DrawnCard } from "./types";
+import { ButtonComponent, setTooltip, TFolder } from 'obsidian';
+import { SoloToolkitView as View } from '../index';
+import { clickToCopyImage, clickToCopy, exportDeck } from '../../utils';
+import { defaultDeckImages } from '../../icons';
+import { TabSelect } from '../shared/tabselect';
+import { Deck } from './deck';
+import { DrawType, DrawnCard } from './types';
 
 const MAX_REMEMBER_SIZE = 100;
 const BLANK_CARD =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 export class DeckView {
   view: View;
-  deckRoot: string;
+  deckRoot!: string;
   decks: Record<string, Deck>;
   drawn: [DrawType, DrawnCard][];
 
-  tab: string;
-  tabSelect: TabSelect;
-  tabContainerEl: HTMLElement;
-  tabContentEls: Record<string, HTMLElement>;
-  resultsEl: HTMLElement;
+  tab!: string;
+  tabSelect!: TabSelect;
+  tabContainerEl!: HTMLElement;
+  tabContentEls!: Record<string, HTMLElement>;
+  resultsEl!: HTMLElement;
 
   constructor(view: View) {
     this.view = view;
@@ -31,33 +31,25 @@ export class DeckView {
   create() {
     // Create layout
     if (this.view.isMobile) {
-      this.resultsEl = this.view.tabViewEl.createDiv("deck-results");
+      this.resultsEl = this.view.tabViewEl.createDiv('deck-results');
     } else {
-      this.tabSelect = new TabSelect(
-        this.view.tabViewEl,
-        this.setTab.bind(this)
-      );
+      this.tabSelect = new TabSelect(this.view.tabViewEl, this.setTab.bind(this));
     }
 
-    this.tabContainerEl = this.view.tabViewEl.createDiv(
-      "deck-buttons-container"
-    );
+    this.tabContainerEl = this.view.tabViewEl.createDiv('deck-buttons-container');
     this.tabContentEls = {};
 
     if (!this.view.isMobile) {
-      this.resultsEl = this.view.tabViewEl.createDiv("deck-results");
+      this.resultsEl = this.view.tabViewEl.createDiv('deck-results');
     } else {
-      this.tabSelect = new TabSelect(
-        this.view.tabViewEl,
-        this.setTab.bind(this)
-      );
+      this.tabSelect = new TabSelect(this.view.tabViewEl, this.setTab.bind(this));
     }
 
     // Populate layout
     const rootFolder = this.getRootFolder();
 
-    this.createDefaultDeck(rootFolder, "Standard");
-    this.createDefaultDeck(rootFolder, "Tarot");
+    this.createDefaultDeck(rootFolder, 'Standard');
+    this.createDefaultDeck(rootFolder, 'Tarot');
 
     if (rootFolder) {
       this.createCustomDecks(rootFolder);
@@ -67,6 +59,9 @@ export class DeckView {
     const defaultTab = availableTabs.includes(this.view.settings.deckTab)
       ? this.view.settings.deckTab
       : availableTabs[0];
+    if (defaultTab === undefined) {
+      throw new Error('No tabs available');
+    }
     this.tabSelect.setValue(this.tab || defaultTab);
 
     this.repopulateResults();
@@ -74,11 +69,11 @@ export class DeckView {
 
   private getRootFolder(): TFolder | null {
     // Update root path
-    this.deckRoot = this.view.settings.customDeckRoot || "";
-    this.deckRoot = this.deckRoot.replace(/^\/+|\/+$/g, "");
+    this.deckRoot = this.view.settings.customDeckRoot || '';
+    this.deckRoot = this.deckRoot.replace(/^\/+|\/+$/g, '');
 
     // Find the folder
-    const folder = this.view.app.vault.getFolderByPath(this.deckRoot || "/");
+    const folder = this.view.app.vault.getFolderByPath(this.deckRoot || '/');
     if (folder && folder instanceof TFolder) {
       return folder;
     } else {
@@ -88,7 +83,10 @@ export class DeckView {
 
   reset() {
     for (const key in this.decks) {
-      this.decks[key].shuffle();
+      const deck = this.decks[key];
+      if (deck !== undefined) {
+        deck.shuffle();
+      }
     }
     this.drawn = [];
   }
@@ -104,10 +102,12 @@ export class DeckView {
     this.tab = newTab;
     this.view.setSettings({ deckTab: newTab });
     for (const tabName in this.tabContentEls) {
+      const tabContent = this.tabContentEls[tabName];
+      if (tabContent === undefined) continue;
       if (tabName === newTab) {
-        this.tabContentEls[tabName].show();
+        tabContent.show();
       } else {
-        this.tabContentEls[tabName].hide();
+        tabContent.hide();
       }
     }
     this.updateCount();
@@ -116,10 +116,10 @@ export class DeckView {
   addResult(type: DrawType, drawnCard: DrawnCard, immediate = false) {
     const { card, faceImage, backImage, flip, file, path, url } = drawnCard;
 
-    const parentElClass = ["deck-result", "image-result-content"];
+    const parentElClass = ['deck-result', 'image-result-content'];
     if (flip) parentElClass.push(`deck-flip${flip}`);
-    if (immediate) parentElClass.push("nofade");
-    const parentEl = this.resultsEl.createDiv(parentElClass.join(" "));
+    if (immediate) parentElClass.push('nofade');
+    const parentEl = this.resultsEl.createDiv(parentElClass.join(' '));
 
     if (!this.view.isMobile) {
       this.resultsEl.insertAfter(parentEl, null);
@@ -127,10 +127,10 @@ export class DeckView {
 
     if (!faceImage) return;
 
-    const imgEl = parentEl.createEl("img");
-    imgEl.setAttr("src", faceImage);
+    const imgEl = parentEl.createEl('img');
+    imgEl.setAttr('src', faceImage);
     imgEl.onerror = () => {
-      imgEl.setAttr("src", BLANK_CARD);
+      imgEl.setAttr('src', BLANK_CARD);
       if (file) {
         setTooltip(imgEl, `Failed to load ${file.name}`);
       } else if (path) {
@@ -140,38 +140,36 @@ export class DeckView {
       }
     };
 
-    const zoomEl = parentEl.createDiv("image-result-zoom");
+    const zoomEl = parentEl.createDiv('image-result-zoom');
     if (backImage) {
-      zoomEl.classList.add("with-back");
+      zoomEl.classList.add('with-back');
     }
 
-    const zoomFaceImgEl = zoomEl.createEl("img");
-    zoomFaceImgEl.setAttr("src", faceImage);
+    const zoomFaceImgEl = zoomEl.createEl('img');
+    zoomFaceImgEl.setAttr('src', faceImage);
     zoomFaceImgEl.onerror = () => {
       zoomEl.remove();
     };
     if (backImage) {
-      const zoomBackImgEl = zoomEl.createEl("img");
-      zoomBackImgEl.setAttr("src", backImage);
+      const zoomBackImgEl = zoomEl.createEl('img');
+      zoomBackImgEl.setAttr('src', backImage);
       zoomBackImgEl.onerror = () => {
         zoomBackImgEl.remove();
       };
     }
     zoomEl.onmousedown = (event) => {
       event.stopPropagation();
-      zoomEl.removeClass("shown");
+      zoomEl.removeClass('shown');
     };
 
     parentEl.onmousedown = (event) => {
       event.preventDefault();
-      const isShown = zoomEl.hasClass("shown");
-      zoomEl.toggleClass("shown", !isShown);
+      const isShown = zoomEl.hasClass('shown');
+      zoomEl.toggleClass('shown', !isShown);
       if (event.button === 2) {
         this.drawn.splice(
-          this.drawn.findLastIndex(
-            (drawn) => drawn[0] === type && drawn[1] === drawnCard
-          ),
-          1
+          this.drawn.findLastIndex((drawn) => drawn[0] === type && drawn[1] === drawnCard),
+          1,
         );
         parentEl.remove();
         const deck = this.decks[type];
@@ -181,7 +179,7 @@ export class DeckView {
         this.updateCount();
       } else {
         switch (this.view.settings.deckClipboardMode) {
-          case "md":
+          case 'md':
             if (file) {
               if (flip) {
                 clickToCopy(`![[${file.path}|srt-flip${flip}]]`)(event);
@@ -189,8 +187,7 @@ export class DeckView {
                 clickToCopy(`![[${file.path}]]`)(event);
               }
             } else if (path) {
-              const resourcePath =
-                this.view.app.vault.adapter.getResourcePath(path);
+              const resourcePath = this.view.app.vault.adapter.getResourcePath(path);
               if (flip) {
                 clickToCopy(`![srt-flip${flip}](${resourcePath})`)(event);
               } else {
@@ -204,7 +201,7 @@ export class DeckView {
               }
             }
             return;
-          case "path":
+          case 'path':
             if (file) {
               clickToCopy(file.path)(event);
             } else if (path) {
@@ -213,7 +210,7 @@ export class DeckView {
               clickToCopy(url)(event);
             }
             return;
-          case "png":
+          case 'png':
             if (file || path) {
               clickToCopyImage(faceImage, flip || 0)(event);
             }
@@ -223,11 +220,11 @@ export class DeckView {
     };
     if (!this.view.isMobile) {
       parentEl.onmouseenter = () => {
-        zoomEl.toggleClass("shown", !zoomEl.hasClass("shown"));
+        zoomEl.toggleClass('shown', !zoomEl.hasClass('shown'));
       };
     }
     parentEl.onmouseleave = () => {
-      zoomEl.removeClass("shown");
+      zoomEl.removeClass('shown');
     };
 
     if (this.view.isMobile) {
@@ -235,46 +232,41 @@ export class DeckView {
     }
   }
 
-  createDefaultDeck(rootFolder: TFolder | null, tabName: "Standard" | "Tarot") {
-    const folder = rootFolder?.children?.find(
-      (child) => child instanceof TFolder && child.name === tabName
-    );
+  createDefaultDeck(rootFolder: TFolder | null, tabName: 'Standard' | 'Tarot') {
+    const folder = rootFolder?.children?.find((child) => child instanceof TFolder && child.name === tabName);
 
     if (folder && folder instanceof TFolder) {
       this.createDeck(folder);
     } else {
       // Folder is missing, offer to create it
 
-      this.tabContentEls[tabName] =
-        this.tabContainerEl.createDiv("deck-buttons");
+      this.tabContentEls[tabName] = this.tabContainerEl.createDiv('deck-buttons');
       this.tabSelect.addOption(tabName, tabName);
 
-      const missingEl = this.tabContentEls[tabName].createDiv("deck-missing");
+      const missingEl = this.tabContentEls[tabName].createDiv('deck-missing');
 
-      missingEl
-        .createDiv("deck-missing-message")
-        .setText(`'${this.deckRoot}/${tabName}' not found`);
+      missingEl.createDiv('deck-missing-message').setText(`'${this.deckRoot}/${tabName}' not found`);
 
       new ButtonComponent(missingEl)
-        .setButtonText("Fix now")
+        .setButtonText('Fix now')
         .setTooltip(
           `This action will create folder '${this.deckRoot}/${tabName}' and populate it with default card images\n\nYou can change folder location in plugin settings`,
           {
             delay: 0,
-          }
+          },
         )
         .onClick(() => {
           Promise.all([
             exportDeck({
               vault: this.view.app.vault,
               basePath: this.deckRoot,
-              folderName: "Standard",
+              folderName: 'Standard',
               data: defaultDeckImages.Standard,
             }),
             exportDeck({
               vault: this.view.app.vault,
               basePath: this.deckRoot,
-              folderName: "Tarot",
+              folderName: 'Tarot',
               data: defaultDeckImages.Tarot,
             }),
           ]).then(() => {
@@ -286,11 +278,7 @@ export class DeckView {
 
   createCustomDecks(folder: TFolder) {
     for (const child of folder.children) {
-      if (
-        child instanceof TFolder &&
-        child.name !== "Standard" &&
-        child.name !== "Tarot"
-      ) {
+      if (child instanceof TFolder && child.name !== 'Standard' && child.name !== 'Tarot') {
         this.createDeck(child);
       }
     }
@@ -298,7 +286,7 @@ export class DeckView {
 
   createDeck(folder: TFolder) {
     const tabName = folder.name;
-    this.tabContentEls[tabName] = this.tabContainerEl.createDiv("deck-buttons");
+    this.tabContentEls[tabName] = this.tabContainerEl.createDiv('deck-buttons');
     this.tabSelect.addOption(tabName, tabName);
 
     if (!this.decks[tabName] || !(this.decks[tabName] instanceof Deck)) {
@@ -308,23 +296,23 @@ export class DeckView {
 
     if (deck instanceof Deck) {
       deck.update(folder).then(() => {
-        new ButtonComponent(this.tabContentEls[tabName])
-          .setButtonText("Draw")
-          .onClick(async () => {
-            const card = await deck.draw();
-            this.drawn.push([tabName, card]);
-            this.addResult(tabName, card);
-            this.updateCount();
-          });
+        const tabContent = this.tabContentEls[tabName];
+        if (tabContent === undefined) {
+          throw new Error(`Tab content not found for: ${tabName}`);
+        }
+        new ButtonComponent(tabContent).setButtonText('Draw').onClick(async () => {
+          const card = await deck.draw();
+          this.drawn.push([tabName, card]);
+          this.addResult(tabName, card);
+          this.updateCount();
+        });
 
-        new ButtonComponent(this.tabContentEls[tabName])
-          .setButtonText("Shuffle")
-          .onClick(() => {
-            deck.shuffle();
-            this.updateCount();
-          });
+        new ButtonComponent(tabContent).setButtonText('Shuffle').onClick(() => {
+          deck.shuffle();
+          this.updateCount();
+        });
 
-        this.tabContentEls[tabName].createDiv("deck-size");
+        const sizeDiv = tabContent.createDiv('deck-size');
 
         this.updateCount();
       });
@@ -332,12 +320,9 @@ export class DeckView {
   }
 
   updateCount() {
-    const sizeEl =
-      this.tabContentEls[this.tab]?.children?.[
-        (this.tabContentEls[this.tab]?.children?.length || 0) - 1
-      ];
+    const sizeEl = this.tabContentEls[this.tab]?.children?.[(this.tabContentEls[this.tab]?.children?.length || 0) - 1];
 
-    if (sizeEl && sizeEl.classList.contains("deck-size")) {
+    if (sizeEl && sizeEl.classList.contains('deck-size')) {
       const [current, max] = this.decks[this.tab]?.size?.() || [];
       sizeEl.setText(`${current || 0} / ${max || 0}`);
     }
@@ -358,17 +343,12 @@ export class DeckView {
     const gridGap = 16;
     const cardWidth = 100;
     let maxCardsInRow = Math.floor(availableWidth / cardWidth);
-    if (
-      maxCardsInRow * cardWidth + gridGap * (maxCardsInRow - 1) >
-      availableWidth
-    ) {
+    if (maxCardsInRow * cardWidth + gridGap * (maxCardsInRow - 1) > availableWidth) {
       maxCardsInRow--;
     }
 
     for (let i = 0; i < maxCardsInRow; i++) {
-      const fakeCardEl = this.resultsEl.createDiv(
-        "deck-result fake-result-content"
-      );
+      const fakeCardEl = this.resultsEl.createDiv('deck-result fake-result-content');
       if (this.view.isMobile) {
         this.resultsEl.insertAfter(fakeCardEl, null);
       }

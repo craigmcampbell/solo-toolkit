@@ -1,5 +1,4 @@
-export const sum = (values: number[]): number =>
-  values.reduce((sum, value) => sum + (value || 0), 0);
+export const sum = (values: number[]): number => values.reduce((sum, value) => sum + (value || 0), 0);
 
 function cartesianProduct(...allEntries: number[][]): number[][] {
   return allEntries.reduce<number[][]>(
@@ -7,14 +6,11 @@ function cartesianProduct(...allEntries: number[][]): number[][] {
       results
         .map((result) => entries.map((entry) => result.concat([entry])))
         .reduce((subResults, result) => subResults.concat(result), []),
-    [[]]
+    [[]],
   );
 }
 
-export function curveValues(table: {
-  values: string[];
-  curve: number;
-}): string[] {
+export function curveValues(table: { values: string[]; curve: number }): string[] {
   if (!table.curve || table.curve <= 1) return table.values;
   if (table.values.length <= 2) return table.values;
 
@@ -34,7 +30,10 @@ export function curveValues(table: {
   for (let i = 0; i < x; i++) {
     dice[i] = [];
     for (let j = 0; j < y; j++) {
-      dice[i][j] = j;
+      const diceRow = dice[i];
+      if (diceRow !== undefined) {
+        diceRow[j] = j;
+      }
     }
   }
   const product = cartesianProduct(...dice);
@@ -43,18 +42,18 @@ export function curveValues(table: {
   const result: string[] = [];
   for (const index of sums) {
     if (index < size) {
-      result.push(table.values[index]);
+      const value = table.values[index];
+      if (value !== undefined) {
+        result.push(value);
+      }
     }
   }
 
   return result;
 }
 
-export const clamp = (opts: {
-  min: number;
-  max: number;
-  value: number;
-}): number => Math.min(Math.max(opts.min, opts.value), opts.max);
+export const clamp = (opts: { min: number; max: number; value: number }): number =>
+  Math.min(Math.max(opts.min, opts.value), opts.max);
 
 // function curveStats(values: string[]) {
 //   const stats: Record<string, number> = {};

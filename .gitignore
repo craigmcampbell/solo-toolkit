@@ -23,3 +23,6 @@ data.json
 .DS_Store
 
 Makefile
+
+# Test temp files
+.eslint-test-temp

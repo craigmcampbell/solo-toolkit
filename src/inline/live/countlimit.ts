@@ -1,7 +1,7 @@
-import { SyntaxNode } from "@lezer/common";
-import { EditorView, WidgetType } from "@codemirror/view";
-import { CountLimitWidgetBase, COUNT_LIMIT_REGEX } from "../base";
-import { focusOnNode } from "./shared";
+import { SyntaxNode } from '@lezer/common';
+import { EditorView, WidgetType } from '@codemirror/view';
+import { CountLimitWidgetBase, COUNT_LIMIT_REGEX } from '../base';
+import { focusOnNode } from './shared';
 
 export { COUNT_LIMIT_REGEX };
 

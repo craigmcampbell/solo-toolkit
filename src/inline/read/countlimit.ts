@@ -1,10 +1,6 @@
-import { TFile, App } from "obsidian";
-import { replaceInFile } from "src/utils/plugin";
-import {
-  CountLimitWidgetBase,
-  COUNT_LIMIT_REGEX,
-  COUNT_LIMIT_REGEX_G,
-} from "../base";
+import { TFile, App } from 'obsidian';
+import { replaceInFile } from 'src/utils/plugin';
+import { CountLimitWidgetBase, COUNT_LIMIT_REGEX, COUNT_LIMIT_REGEX_G } from '../base';
 
 export { COUNT_LIMIT_REGEX };
 
@@ -40,7 +36,7 @@ export class CountLimitWidget {
       regex: COUNT_LIMIT_REGEX_G,
       lineStart: this.lineStart,
       lineEnd: this.lineEnd,
-      newValue: this.base.getText("`"),
+      newValue: this.base.getText('`'),
       replaceIndex: this.index,
     });
   }

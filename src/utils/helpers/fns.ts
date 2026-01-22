@@ -12,12 +12,9 @@ export function bounce(timeout: number, once = false) {
   };
 }
 
-export default function debounce<T extends (...args: any[]) => any>(
-  func: T,
-  wait: number
-) {
+export default function debounce<T extends (...args: any[]) => any>(func: T, wait: number) {
   let timeout: ReturnType<typeof setTimeout>;
-  function debounced(...args: Parameters<T>) {
+  function debounced(this: any, ...args: Parameters<T>) {
     const later = () => {
       func.apply(this, args);
     };

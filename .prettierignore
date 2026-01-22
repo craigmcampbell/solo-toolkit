@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+*.js.map
+*.css.map
+
+# Test outputs
+coverage/
+
+# Cache files
+.bundle-size-cache.json
+
+# Git
+.git/
+
+# IDE
+.vscode/
+.idea/
+
+# Obsidian test vault
+test-vault/.obsidian/
+
+# Ruby tasks (to be removed)
+tasks/
+
+# Config files that should not be formatted
+manifest.json
+tsconfig.json

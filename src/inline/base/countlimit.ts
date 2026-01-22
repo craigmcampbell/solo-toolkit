@@ -1,6 +1,6 @@
-import { setIcon } from "obsidian";
-import { createMenu } from "./shared";
-import { BaseWidget, DomOptions } from "./types";
+import { setIcon } from 'obsidian';
+import { createMenu } from './shared';
+import { BaseWidget, DomOptions } from './types';
 
 export const COUNT_LIMIT_REGEX = /^`[+-]?\d+\/[+-]?\d+`$/;
 export const COUNT_LIMIT_REGEX_G = /`[+-]?\d+\/[+-]?\d+`/g;
@@ -8,14 +8,14 @@ export const COUNT_LIMIT_REGEX_G = /`[+-]?\d+\/[+-]?\d+`/g;
 const NUMBERS = Array.from({ length: 10 }, (_, i: number) => i + 1);
 
 export class CountLimitWidgetBase implements BaseWidget {
-  prefix: string = "";
-  value: number;
-  max: number;
+  prefix: string = '';
+  value!: number;
+  max!: number;
 
-  el: HTMLElement;
-  minusEl: HTMLElement;
-  valueEl: HTMLElement;
-  plusEl: HTMLElement;
+  el!: HTMLElement;
+  minusEl!: HTMLElement;
+  valueEl!: HTMLElement;
+  plusEl!: HTMLElement;
 
   constructor(opts: { originalText: string }) {
     this.parseValue(opts.originalText);
@@ -24,9 +24,14 @@ export class CountLimitWidgetBase implements BaseWidget {
   }
 
   private parseValue(text: string) {
-    const split = text.replace(/`/g, "").split("/");
-    this.value = parseInt(split[0]) || 0;
-    this.max = parseInt(split[1]) || 0;
+    const split = text.replace(/`/g, '').split('/');
+    const splitValue = split[0];
+    const splitMax = split[1];
+    if (splitValue === undefined || splitMax === undefined) {
+      throw new Error('Invalid countlimit format');
+    }
+    this.value = parseInt(splitValue) || 0;
+    this.max = parseInt(splitMax) || 0;
   }
 
   private addValue(add: number) {
@@ -47,28 +52,28 @@ export class CountLimitWidgetBase implements BaseWidget {
     this.valueEl.innerText = `${this.value} / ${this.max}`;
   }
 
-  getText(wrap = ""): string {
+  getText(wrap = ''): string {
     return `${wrap}${this.prefix}${this.value}/${this.max}${wrap}`;
   }
 
   generateDOM({ onFocus, onChange }: DomOptions) {
-    this.el = document.createElement("span");
-    this.el.classList.add("srt-count");
+    this.el = document.createElement('span');
+    this.el.classList.add('srt-count');
 
-    this.minusEl = this.el.createEl("button");
-    this.minusEl.classList.add("clickable-icon");
-    setIcon(this.minusEl, "minus");
+    this.minusEl = this.el.createEl('button');
+    this.minusEl.classList.add('clickable-icon');
+    setIcon(this.minusEl, 'minus');
 
-    this.valueEl = this.el.createEl("span");
+    this.valueEl = this.el.createEl('span');
     this.valueEl.innerText = `${this.value} / ${this.max}`;
 
-    this.plusEl = this.el.createEl("button");
-    this.plusEl.classList.add("clickable-icon");
-    setIcon(this.plusEl, "plus");
+    this.plusEl = this.el.createEl('button');
+    this.plusEl.classList.add('clickable-icon');
+    setIcon(this.plusEl, 'plus');
 
     const menu = createMenu([
       {
-        title: "Add value",
+        title: 'Add value',
         subMenu: NUMBERS.map((add: number) => ({
           title: `+${add}`,
           onClick: () => {
@@ -78,7 +83,7 @@ export class CountLimitWidgetBase implements BaseWidget {
         })),
       },
       {
-        title: "Subtract value",
+        title: 'Subtract value',
         subMenu: NUMBERS.map((add: number) => ({
           title: `-${add}`,
           onClick: () => {
@@ -88,7 +93,7 @@ export class CountLimitWidgetBase implements BaseWidget {
         })),
       },
       {
-        title: "Add max",
+        title: 'Add max',
         subMenu: NUMBERS.map((add: number) => ({
           title: `+${add}`,
           onClick: () => {
@@ -98,7 +103,7 @@ export class CountLimitWidgetBase implements BaseWidget {
         })),
       },
       {
-        title: "Subtract max",
+        title: 'Subtract max',
         subMenu: NUMBERS.map((add: number) => ({
           title: `-${add}`,
           onClick: () => {
@@ -107,40 +112,40 @@ export class CountLimitWidgetBase implements BaseWidget {
           },
         })),
       },
-      "-",
+      '-',
       {
-        title: "Reset",
+        title: 'Reset',
         onClick: () => {
           this.setValue(this.max);
           onChange?.();
         },
       },
       {
-        title: "Drain",
+        title: 'Drain',
         onClick: () => {
           this.setValue(0);
           onChange?.();
         },
       },
-      "-",
+      '-',
       {
-        title: "Make clock",
+        title: 'Make clock',
         onClick: () => {
-          this.prefix = "clock: ";
+          this.prefix = 'clock: ';
           onChange?.();
         },
       },
       {
-        title: "Make boxes",
+        title: 'Make boxes',
         onClick: () => {
-          this.prefix = "boxes: ";
+          this.prefix = 'boxes: ';
           onChange?.();
         },
       },
-      onFocus ? "-" : undefined,
+      onFocus ? '-' : undefined,
       onFocus
         ? {
-            title: "Edit",
+            title: 'Edit',
             onClick: () => {
               onFocus();
             },

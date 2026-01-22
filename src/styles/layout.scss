@@ -29,7 +29,9 @@
       gap: var(--size-4-2);
 
       .clickable-icon {
-        transition: color 0.3s, background 0.3s;
+        transition:
+          color 0.3s,
+          background 0.3s;
 
         &.highlight {
           color: var(--text-on-accent);

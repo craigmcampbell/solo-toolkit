@@ -1,4 +1,4 @@
-import { TFile } from "obsidian";
+import { TFile } from 'obsidian';
 import {
   randomFrom,
   an,
@@ -13,26 +13,24 @@ import {
   replaceAsync,
   rollD66,
   d66ToIndex,
-} from "../../utils";
-import { DEFAULT } from "./constants";
-import { parseFileContent, parseKeyWithCurve, stripD66Prefix } from "./parser";
-import {
-  CustomTableMode,
-  CustomTableTemplate,
-  CustomTable,
-  CustomTableCurves,
-} from "./types";
-import { WordView } from "./view";
+} from '../../utils';
+import { DEFAULT } from './constants';
+import { parseFileContent, parseKeyWithCurve, stripD66Prefix } from './parser';
+import { CustomTableMode, CustomTableTemplate, CustomTable, CustomTableCurves } from './types';
+import { WordView } from './view';
 
 export class CustomDict {
-  private mode: CustomTableMode = "default";
+  private mode: CustomTableMode = 'default';
   private templates: CustomTableTemplate[] = [];
   private values: CustomTable = { [DEFAULT]: [] };
   private curves: CustomTableCurves = { [DEFAULT]: 1 };
   private isD66Table: boolean = false;
   private d66ValidationError?: string;
 
-  constructor(private view: WordView, private tabName: string) {}
+  constructor(
+    private view: WordView,
+    private tabName: string,
+  ) {}
 
   parseFile(
     file: TFile,
@@ -40,7 +38,7 @@ export class CustomDict {
       path: string[];
       tabName: string;
       fileName: string;
-    }
+    },
   ) {
     const [_, defaultCurve] = parseKeyWithCurve(file.basename);
     this.view.view.app.vault.cachedRead(file).then((content: string) => {
@@ -59,7 +57,7 @@ export class CustomDict {
         this.d66ValidationError = parsed.d66Validation.errorMessage;
       }
 
-      if (this.mode === "default") {
+      if (this.mode === 'default') {
         this.view.customTables.push({
           ...customTableData,
           templates: this.templates,
@@ -76,7 +74,7 @@ export class CustomDict {
       return [this.d66ValidationError];
     }
 
-    if (this.mode === "default") {
+    if (this.mode === 'default') {
       if (this.templates.length) {
         const template = randomFrom(this.templates);
         const repeat = template.repeat || 1;
@@ -87,34 +85,25 @@ export class CustomDict {
           let result = template.value;
           // Import keys from other folders
           for (let i = 0; i < 5; i++) {
-            const newResult = result.replace(/{+ ?[^}]+ ?}+/g, (v) =>
-              this.replaceKeyWithTemplate(v)
-            );
+            const newResult = result.replace(/{+ ?[^}]+ ?}+/g, (v) => this.replaceKeyWithTemplate(v));
             if (newResult === result) break;
             result = newResult;
           }
           // Replace all keys with actual words
           for (let i = 0; i < 5; i++) {
-            const newResult = await replaceAsync(
-              result,
-              /{+ ?<? ?[^}]+ ?}+/g,
-              this.replaceKeyWithWord(previousSubs)
-            );
+            const newResult = await replaceAsync(result, /{+ ?<? ?[^}]+ ?}+/g, this.replaceKeyWithWord(previousSubs));
             if (newResult === result) break;
             result = newResult;
           }
           // Write a/an based on the next word
-          result = result.replace(
-            /{+ ?a ?}+/g,
-            (key: string, index: number, original: string) => {
-              const match = original.substring(index + key.length).match(/\w/);
-              if (match) {
-                return an(match[0]);
-              } else {
-                return key;
-              }
+          result = result.replace(/{+ ?a ?}+/g, (key: string, index: number, original: string) => {
+            const match = original.substring(index + key.length).match(/\w/);
+            if (match) {
+              return an(match[0]);
+            } else {
+              return key;
             }
-          );
+          });
           result = result.trim();
 
           // Apply template's casing rules
@@ -134,9 +123,12 @@ export class CustomDict {
           const d66Value = rollD66();
           const index = d66ToIndex(d66Value);
           const values = this.getValuesForKeys(DEFAULT);
-          
+
           if (index >= 0 && index < values.length) {
             const entry = values[index];
+            if (entry === undefined) {
+              return [`Error: d66 entry not found`];
+            }
             // Strip d66 prefix if present to avoid duplication
             const cleanEntry = stripD66Prefix(entry);
             // Format result with d66 value
@@ -148,29 +140,41 @@ export class CustomDict {
           return [randomFrom(this.getValuesForKeys(DEFAULT))];
         }
       }
-    } else if (this.mode === "cutup") {
+    } else if (this.mode === 'cutup') {
       const words = this.values[DEFAULT];
+      if (words === undefined) {
+        throw new Error('No values found for cutup mode');
+      }
       const length = random(2, 6) + random(2, 6);
       const startFrom = random(0, words.length - length - 1);
-      return [words.slice(startFrom, startFrom + length).join(" ")];
-    } else if (this.mode === "markov") {
+      return [words.slice(startFrom, startFrom + length).join(' ')];
+    } else if (this.mode === 'markov') {
       const words = this.values[DEFAULT];
+      if (words === undefined) {
+        throw new Error('No values found for markov mode');
+      }
       const length = random(4, 8) + random(4, 8);
       const result: string[] = [randomFrom(words)];
       let nextWords: string[] = [];
       for (let i = 0; i < length; i++) {
-        nextWords = words.filter((_word, index, arr) =>
-          compareWords(arr[index - 1], result[i])
-        );
+        nextWords = words.filter((_word, index, arr) => {
+          const prevWord = arr[index - 1];
+          const currentResult = result[i];
+          return prevWord !== undefined && currentResult !== undefined && compareWords(prevWord, currentResult);
+        });
         if (nextWords.length) {
           result.push(randomFrom(nextWords));
         } else {
           result.push(randomFrom(words));
         }
       }
-      return [result.filter((word) => !!word).join(" ")];
+      return [result.filter((word) => !!word).join(' ')];
     } else {
-      return [randomFrom(this.values[DEFAULT])];
+      const defaultValues = this.values[DEFAULT];
+      if (defaultValues === undefined) {
+        throw new Error('No default values found');
+      }
+      return [randomFrom(defaultValues)];
     }
   }
 
@@ -191,30 +195,25 @@ export class CustomDict {
     }
 
     // Sections in other custom files
-    const keyParts = key.split("/").map(trim);
+    const keyParts = key.split('/').map(trim);
     const otherCustomTable =
       this.view.customTables.find(
         // category/filename
         (customTable) =>
-          compareWords(customTable.tabName, keyParts[0]) &&
-          compareWords(customTable.fileName, keyParts[1])
+          compareWords(customTable.tabName, keyParts[0]) && compareWords(customTable.fileName, keyParts[1]),
       ) ||
       this.view.customTables.find(
         // [same-category]/filename
         (customTable) =>
-          compareWords(customTable.tabName, this.tabName) &&
-          compareWords(customTable.fileName, keyParts[0])
+          compareWords(customTable.tabName, this.tabName) && compareWords(customTable.fileName, keyParts[0]),
       ) ||
       this.view.customTables.find(
         // [any-category]/filename
-        (customTable) => compareWords(customTable.fileName, keyParts[0])
+        (customTable) => compareWords(customTable.fileName, keyParts[0]),
       );
     if (otherCustomTable) {
       // Return all values if there are no sections present or specified
-      if (
-        keyParts.length === 1 ||
-        Object.keys(otherCustomTable.values).length === 1
-      ) {
+      if (keyParts.length === 1 || Object.keys(otherCustomTable.values).length === 1) {
         result = otherCustomTable.values[DEFAULT];
         if (result?.length) {
           curve = otherCustomTable.curves[DEFAULT] || 1;
@@ -226,12 +225,9 @@ export class CustomDict {
       for (let i = 0; i < keyParts.length; i++) {
         // Search by parts in case section also has '/' in it
         // 'section', then 'filename/section', and so on
-        const otherTableKey = keyParts.slice(keyParts.length - i - 1).join("/");
+        const otherTableKey = keyParts.slice(keyParts.length - i - 1).join('/');
 
-        const otherTableMatchedSectionKey = findWordKey(
-          otherCustomTable.values,
-          otherTableKey
-        );
+        const otherTableMatchedSectionKey = findWordKey(otherCustomTable.values, otherTableKey);
 
         if (otherTableMatchedSectionKey) {
           result = otherCustomTable.values[otherTableMatchedSectionKey];
@@ -246,13 +242,21 @@ export class CustomDict {
     // Files in other custom subfolder
     const otherCustomTables = this.view.customTables.filter(
       // category/[any-filename]
-      (customTable) => compareWords(customTable.tabName, key)
+      (customTable) => compareWords(customTable.tabName, key),
     );
     if (otherCustomTables?.length) {
-      result = otherCustomTables.map((table) => table.values[DEFAULT]).flat();
+      result = otherCustomTables
+        .map((table) => {
+          const defaultValues = table.values[DEFAULT];
+          return defaultValues !== undefined ? defaultValues : [];
+        })
+        .flat();
       if (result?.length) {
         const curveSum = sum(
-          otherCustomTables.map((table) => table.curves[DEFAULT])
+          otherCustomTables.map((table) => {
+            const defaultCurve = table.curves[DEFAULT];
+            return defaultCurve !== undefined ? defaultCurve : 1;
+          }),
         );
         curve = Math.round(curveSum / otherCustomTables.length) || 1;
         return {
@@ -263,18 +267,22 @@ export class CustomDict {
     }
 
     // Filenames or file contents in other custom subfolder
-    if (keyParts.length === 2 && (keyParts[1] === "*" || keyParts[1] === "!")) {
+    if (keyParts.length === 2 && (keyParts[1] === '*' || keyParts[1] === '!')) {
       const otherCustomTables = this.view.customTables.filter(
         // category/[any-filename]
-        (customTable) => compareWords(customTable.tabName, keyParts[0])
+        (customTable) => compareWords(customTable.tabName, keyParts[0]),
       );
       if (otherCustomTables?.length) {
-        if (keyParts[1] === "*") {
+        if (keyParts[1] === '*') {
           result = otherCustomTables.map((table) => table.fileName);
-        } else if (keyParts[1] === "!") {
-          result = otherCustomTables.map((table) =>
-            table.values[DEFAULT].join("\n")
-          );
+        } else if (keyParts[1] === '!') {
+          result = otherCustomTables.map((table) => {
+            const defaultValues = table.values[DEFAULT];
+            if (defaultValues === undefined) {
+              return '';
+            }
+            return defaultValues.join('\n');
+          });
         }
         if (result?.length) {
           curve = 1;
@@ -294,7 +302,7 @@ export class CustomDict {
   }
 
   private getValuesForKeys(keysStr: string): string[] {
-    const keys = keysStr.split("|").map(trim);
+    const keys = keysStr.split('|').map(trim);
     const result = keys
       .map((key) => this.getValuesForKey(key))
       .map(curveValues)
@@ -309,35 +317,38 @@ export class CustomDict {
   private async getValuesForPath(wrappedKey: string): Promise<string[]> {
     const vault = this.view.view.app.vault;
 
-    const key = wrappedKey.replace(/{|}/g, "").trim();
-    let path = key.replace(/^\//, "");
-    if (path.endsWith("/*")) path = path.replace(/\/\*$/, "");
-    if (path.endsWith("/!")) path = path.replace(/\/!$/, "");
-    if (path.endsWith("/")) path = path.replace(/\/$/, "");
+    const key = wrappedKey.replace(/{|}/g, '').trim();
+    let path = key.replace(/^\//, '');
+    if (path.endsWith('/*')) path = path.replace(/\/\*$/, '');
+    if (path.endsWith('/!')) path = path.replace(/\/!$/, '');
+    if (path.endsWith('/')) path = path.replace(/\/$/, '');
 
     const values: string[] = [];
-    if (key.endsWith("/*")) {
+    if (key.endsWith('/*')) {
       // File names in folder
       const folder = vault.getFolderByPath(path);
       if (folder?.children?.length) {
         for (const child of folder.children) {
-          if (child instanceof TFile && child.extension === "md") {
+          if (child instanceof TFile && child.extension === 'md') {
             values.push(child.basename);
           }
         }
       }
-    } else if (key.endsWith("/!")) {
+    } else if (key.endsWith('/!')) {
       // File contents in folder
       const folder = vault.getFolderByPath(path);
       if (folder?.children?.length) {
         for (const child of folder.children) {
-          if (child instanceof TFile && child.extension === "md") {
+          if (child instanceof TFile && child.extension === 'md') {
             const fileContent = parseFileContent(
               await vault.cachedRead(child),
               this.view.view.settings,
-              child.basename
+              child.basename,
             );
-            values.push(fileContent.values[DEFAULT].join("\n"));
+            const defaultValues = fileContent.values[DEFAULT];
+            if (defaultValues !== undefined) {
+              values.push(defaultValues.join('\n'));
+            }
           }
         }
       }
@@ -350,7 +361,7 @@ export class CustomDict {
       if (folder?.children?.length) {
         const files: TFile[] = [];
         for (const child of folder.children) {
-          if (child instanceof TFile && child.extension === "md") {
+          if (child instanceof TFile && child.extension === 'md') {
             files.push(child);
           }
         }
@@ -358,28 +369,30 @@ export class CustomDict {
       }
       // Specific file, entire content
       if (!file) {
-        file = vault.getFileByPath(path + ".md");
+        file = vault.getFileByPath(path + '.md');
       }
       // Specific file, specific section
       if (!file) {
-        const pathSplit = path.split("/");
+        const pathSplit = path.split('/');
         section = pathSplit.pop();
-        path = pathSplit.join("/");
-        file = vault.getFileByPath(path + ".md");
+        path = pathSplit.join('/');
+        file = vault.getFileByPath(path + '.md');
       }
-      if (file instanceof TFile && file.extension === "md") {
-        const fileContent = parseFileContent(
-          await vault.cachedRead(file),
-          this.view.view.settings,
-          file.basename
-        );
+      if (file instanceof TFile && file.extension === 'md') {
+        const fileContent = parseFileContent(await vault.cachedRead(file), this.view.view.settings, file.basename);
         if (section) {
           section = findWordKey(fileContent.values, section);
         }
         if (section && fileContent.values[section]?.length) {
-          values.push(...fileContent.values[section]);
+          const sectionValues = fileContent.values[section];
+          if (sectionValues !== undefined) {
+            values.push(...sectionValues);
+          }
         } else {
-          values.push(...fileContent.values[DEFAULT]);
+          const defaultValues = fileContent.values[DEFAULT];
+          if (defaultValues !== undefined) {
+            values.push(...defaultValues);
+          }
         }
       }
     }
@@ -393,38 +406,33 @@ export class CustomDict {
 
   private replaceKeyWithWord(lastSubs: Record<string, string>) {
     return async (wrappedKey: string): Promise<string> => {
-      let key = wrappedKey.replace(/{|}/g, "").trim().toLowerCase();
-      if (!key) return "";
-      if (key.startsWith("<")) {
+      let key = wrappedKey.replace(/{|}/g, '').trim().toLowerCase();
+      if (!key) return '';
+      if (key.startsWith('<')) {
         // Repeat the same value
-        key = key.replace("<", "").trim();
-        if (lastSubs[key]) {
-          return lastSubs[key];
+        key = key.replace('<', '').trim();
+        const lastSubValue = lastSubs[key];
+        if (lastSubValue !== undefined) {
+          return lastSubValue;
         }
       }
-      if (key.startsWith("/")) {
+      if (key.startsWith('/')) {
         // Process key as path
-        return (lastSubs[key] = randomFrom(
-          await this.getValuesForPath(wrappedKey),
-          lastSubs[key] || null
-        ));
+        return (lastSubs[key] = randomFrom(await this.getValuesForPath(wrappedKey), lastSubs[key] || null));
       }
-      return (lastSubs[key] = randomFrom(
-        this.getValuesForKeys(key),
-        lastSubs[key] || null
-      ));
+      return (lastSubs[key] = randomFrom(this.getValuesForKeys(key), lastSubs[key] || null));
     };
   }
 
   private replaceKeyWithTemplate(wrappedKey: string): string {
-    const key = wrappedKey.replace(/{|}/g, "").trim().toLowerCase();
-    if (!key) return "";
+    const key = wrappedKey.replace(/{|}/g, '').trim().toLowerCase();
+    if (!key) return '';
     // Keep path keys case-sensitive
-    if (key.startsWith("/")) return wrappedKey;
+    if (key.startsWith('/')) return wrappedKey;
     // Find files from another custom folder
     const tables = this.view.customTables.filter(
       // category/[any-filename]
-      (customTable) => compareWords(customTable.tabName, key)
+      (customTable) => compareWords(customTable.tabName, key),
     );
     if (tables.length) {
       // Take random file from folder
@@ -433,29 +441,26 @@ export class CustomDict {
         // Take random foreign template
         let template = randomFrom(table.templates).value;
         // Provide folder and file context for each foreign subkey
-        template = template.replace(
-          /{+ ?[^}]+ ?}+/g,
-          (wrappedSubKey: string) => {
-            let subKey = wrappedSubKey.replace(/{|}/g, "").trim().toLowerCase();
-            if (subKey.includes("|")) {
-              // Apply pipe and leave only a single key
-              subKey = randomFrom(subKey.split("|")).trim();
-            }
-            if (subKey.includes("/")) {
-              // Key already has some kind of context
-              return `{${subKey}}`;
-            }
-
-            // Check if key is a section in that table
-            if (findWordKey(table.values, subKey)) {
-              // Specify full folder/file/section path to that table
-              return `{${table.tabName}/${table.fileName}/${subKey}}`;
-            } else {
-              // Key is not a section in that table
-              return `{${subKey}}`;
-            }
+        template = template.replace(/{+ ?[^}]+ ?}+/g, (wrappedSubKey: string) => {
+          let subKey = wrappedSubKey.replace(/{|}/g, '').trim().toLowerCase();
+          if (subKey.includes('|')) {
+            // Apply pipe and leave only a single key
+            subKey = randomFrom(subKey.split('|')).trim();
           }
-        );
+          if (subKey.includes('/')) {
+            // Key already has some kind of context
+            return `{${subKey}}`;
+          }
+
+          // Check if key is a section in that table
+          if (findWordKey(table.values, subKey)) {
+            // Specify full folder/file/section path to that table
+            return `{${table.tabName}/${table.fileName}/${subKey}}`;
+          } else {
+            // Key is not a section in that table
+            return `{${subKey}}`;
+          }
+        });
         if (template) {
           return template;
         }

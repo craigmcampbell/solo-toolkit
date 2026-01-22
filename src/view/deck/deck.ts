@@ -1,7 +1,7 @@
-import { Vault, TFile, TFolder, arrayBufferToBase64 } from "obsidian";
-import { DeckCard, DrawnCard } from "./types";
-import { SoloToolkitView as View } from "../index";
-import { trim, identity, randomFrom, shuffle } from "../../utils";
+import { Vault, TFile, TFolder, arrayBufferToBase64 } from 'obsidian';
+import { DeckCard, DrawnCard } from './types';
+import { SoloToolkitView as View } from '../index';
+import { trim, identity, randomFrom, shuffle } from '../../utils';
 
 export class Deck {
   view: View;
@@ -13,15 +13,7 @@ export class Deck {
   flip: number[] = [0];
   initialShuffleDone: boolean = false;
 
-  private supportedExtensions = [
-    "jpg",
-    "jpeg",
-    "png",
-    "gif",
-    "webp",
-    "bmp",
-    "svg",
-  ];
+  private supportedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
 
   constructor(view: View, folder: TFolder) {
     this.view = view;
@@ -45,10 +37,7 @@ export class Deck {
     this.flip = [0];
 
     // Standard deck flip option
-    if (
-      (folder.name === "Standard" || folder.name === "Tarot") &&
-      this.view.settings.deckFlip
-    ) {
+    if ((folder.name === 'Standard' || folder.name === 'Tarot') && this.view.settings.deckFlip) {
       this.flip = [0, 2];
     }
 
@@ -58,29 +47,29 @@ export class Deck {
           this.deckCards.push({
             face: child,
           });
-        } else if (child.extension === "md") {
+        } else if (child.extension === 'md') {
           const content = await this.vault.cachedRead(child);
           if (!content) continue;
 
-          const lines = content.split("\n").map(trim).filter(identity);
+          const lines = content.split('\n').map(trim).filter(identity);
 
           for (let line of lines) {
             line = line.trim();
             const normalizedLine = line.toLowerCase();
-            if (normalizedLine === "flip") {
+            if (normalizedLine === 'flip') {
               this.flip = [0, 2];
             }
-            if (normalizedLine === "flip2") {
+            if (normalizedLine === 'flip2') {
               this.flip = [0, 1];
             }
-            if (normalizedLine === "flip3") {
+            if (normalizedLine === 'flip3') {
               this.flip = [0, 1, 3];
             }
-            if (normalizedLine === "flip4") {
+            if (normalizedLine === 'flip4') {
               this.flip = [0, 1, 2, 3];
             }
 
-            if (line.startsWith("http")) {
+            if (line.startsWith('http')) {
               this.deckCards.push({
                 face: line,
               });
@@ -95,10 +84,10 @@ export class Deck {
     }
 
     // Remove jokers option
-    if (folder.name === "Standard" && !this.view.settings.deckJokers) {
+    if (folder.name === 'Standard' && !this.view.settings.deckJokers) {
       this.deckCards = this.deckCards.filter((card) => {
         if (card instanceof TFile) {
-          if (card.name === "JokerBlack.png" || card.name === "JokerRed.png") {
+          if (card.name === 'JokerBlack.png' || card.name === 'JokerRed.png') {
             return false;
           }
         }
@@ -111,25 +100,26 @@ export class Deck {
       const faceCard = this.deckCards[faceIdx];
       if (!faceCard || !faceCard.face || faceCard.back) continue;
 
-      const faceName =
-        faceCard.face instanceof TFile ? faceCard.face.path : faceCard.face;
+      const faceName = faceCard.face instanceof TFile ? faceCard.face.path : faceCard.face;
 
-      if (faceName.includes("_back.")) continue;
+      if (faceName.includes('_back.')) continue;
 
       const backIdx = this.deckCards.findIndex((backCard) => {
         if (!backCard || !backCard.face || backCard.back) return false;
 
-        const backName =
-          backCard.face instanceof TFile ? backCard.face.path : backCard.face;
+        const backName = backCard.face instanceof TFile ? backCard.face.path : backCard.face;
 
-        if (!backName.includes("_back.")) return false;
+        if (!backName.includes('_back.')) return false;
 
-        return faceName.startsWith(backName.replace(/_back\..*$/, ""));
+        return faceName.startsWith(backName.replace(/_back\..*$/, ''));
       });
 
       if (backIdx === -1) continue;
 
-      this.deckCards[faceIdx].back = this.deckCards[backIdx].face;
+      const matchedFaceCard = this.deckCards[faceIdx];
+      const matchedBackCard = this.deckCards[backIdx];
+      if (matchedFaceCard === undefined || matchedBackCard === undefined) continue;
+      matchedFaceCard.back = matchedBackCard.face;
       this.deckCards.splice(backIdx, 1);
     }
   }
@@ -138,49 +128,41 @@ export class Deck {
     if (!this.cards.length) this.shuffle();
     const card = this.cards.pop();
 
-    if (!card) throw "No cards";
+    if (!card) throw 'No cards';
 
     const drawnCard: DrawnCard = {
       card,
-      faceImage: "",
-      backImage: "",
+      faceImage: '',
+      backImage: '',
       flip: randomFrom(this.flip),
     };
 
-    if (typeof card.face === "string") {
+    if (typeof card.face === 'string') {
       drawnCard.faceImage = card.face;
       drawnCard.url = card.face;
     } else {
       try {
         const bytes = await this.vault.readBinary(card.face);
-        const contentType =
-          "image/" +
-          card.face.extension.replace("jpg", "jpeg").replace("svg", "svg+xml");
-        const image =
-          `data:${contentType};base64,` + arrayBufferToBase64(bytes);
+        const contentType = 'image/' + card.face.extension.replace('jpg', 'jpeg').replace('svg', 'svg+xml');
+        const image = `data:${contentType};base64,` + arrayBufferToBase64(bytes);
         drawnCard.faceImage = image;
         drawnCard.file = card.face;
       } catch (error) {
         drawnCard.card = null;
-        drawnCard.faceImage = "";
+        drawnCard.faceImage = '';
         drawnCard.flip = 0;
         return drawnCard;
       }
     }
 
     if (card.back) {
-      if (typeof card.back === "string") {
+      if (typeof card.back === 'string') {
         drawnCard.backImage = card.back;
       } else {
         try {
           const bytes = await this.vault.readBinary(card.back);
-          const contentType =
-            "image/" +
-            card.back.extension
-              .replace("jpg", "jpeg")
-              .replace("svg", "svg+xml");
-          const image =
-            `data:${contentType};base64,` + arrayBufferToBase64(bytes);
+          const contentType = 'image/' + card.back.extension.replace('jpg', 'jpeg').replace('svg', 'svg+xml');
+          const image = `data:${contentType};base64,` + arrayBufferToBase64(bytes);
           drawnCard.backImage = image;
         } catch (error) {
           return drawnCard;

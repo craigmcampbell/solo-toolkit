@@ -45,6 +45,7 @@ hates: "{name} hates {food} ({how much})"
 ---
 
 ## Names
+
 James
 Louie
 Quinn
@@ -55,6 +56,7 @@ Elsa
 Emily
 
 ## Food
+
 pizza
 sushi
 burgers
@@ -63,6 +65,7 @@ tea
 coffee
 
 ## How much
+
 very much
 a little
 ```
@@ -103,6 +106,7 @@ Code blocks with a single number in it (e.g. `` `5` ``) will be rendered with - 
 Code blocks with two numbers separated by a slash (e.g. `` `1/5` ``) will be rendered as a set of checkable boxes or as a clock. Useful for PbtA-style clocks and general progress tracking.
 
 To use specific tracker style:
+
 - Boxes — `` `boxes: 1/5` `` or `` `b:1/5` ``
 - Clock — `` `clock: 1/5` `` or `` `c:1/5` ``
 - Smaller clock — `` `smclock: 1/5` `` or `` `sc:1/5` ``
@@ -135,12 +139,12 @@ Note that `.obsidian` folder in your vault may be hidden on Linux and MacOS.
 
 ### From source
 
-You'll need at least node-18 to be installed on your machine. Run the following commands while inside the source folder:
+You'll need at least Node 20 and pnpm 8+ to be installed on your machine. Run the following commands while inside the source folder:
 
 ```
-npm install
-npm run build
-npm run deploy
+pnpm install
+pnpm run build
+pnpm run deploy
 ```
 
 You will find a newly generated plugin folder `solo-rpg-toolkit` inside folder `dist`. Move the `solo-rpg-toolkit` plugin folder into your vault's plugins folder: `<path-to-vault>/.obsidian/plugins/`.

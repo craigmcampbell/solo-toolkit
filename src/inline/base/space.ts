@@ -1,4 +1,4 @@
-import { BaseWidget, DomOptions } from "./types";
+import { BaseWidget, DomOptions } from './types';
 
 export const SPACE_REGEX = /^` +`$/;
 
@@ -15,20 +15,16 @@ export class SpaceWidgetBase implements BaseWidget {
   width: number = 0;
   updateInitialWidth: (width: number) => void;
 
-  el: HTMLElement;
+  el!: HTMLElement;
 
-  constructor(opts: {
-    originalText: string;
-    initialWidth: number;
-    updateInitialWidth: (width: number) => void;
-  }) {
+  constructor(opts: { originalText: string; initialWidth: number; updateInitialWidth: (width: number) => void }) {
     this.size = opts.originalText.length - 2;
     this.width = opts.initialWidth;
     this.updateInitialWidth = opts.updateInitialWidth;
   }
 
-  getText(wrap = ""): string {
-    return `${wrap}${" ".repeat(this.size)}${wrap}`;
+  getText(wrap = ''): string {
+    return `${wrap}${' '.repeat(this.size)}${wrap}`;
   }
 
   private setWidth(width: number) {
@@ -60,8 +56,7 @@ export class SpaceWidgetBase implements BaseWidget {
           this.updateWidth(triesLeft - 1);
           return;
         } else {
-          const width =
-            TAB_SIZE - (left % TAB_SIZE) + TAB_SIZE * (this.size - 1);
+          const width = TAB_SIZE - (left % TAB_SIZE) + TAB_SIZE * (this.size - 1);
           this.setWidth(width);
         }
       }, RETRY_DELAY);
@@ -69,8 +64,8 @@ export class SpaceWidgetBase implements BaseWidget {
   }
 
   generateDOM({ onFocus, observe }: DomOptions & SpaceOptions) {
-    this.el = document.createElement("span");
-    this.el.classList.add("srt-space");
+    this.el = document.createElement('span');
+    this.el.classList.add('srt-space');
 
     if (this.width) {
       this.el.style.width = `${this.width}px`;

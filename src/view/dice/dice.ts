@@ -1,50 +1,45 @@
-import { ExtraButtonComponent, setTooltip } from "obsidian";
-import {
-  random,
-  rollIntervals,
-  bounce,
-  clickToCopy,
-  first,
-  sum,
-  rollD66,
-} from "../../utils";
-import { RollColor } from "./types";
-import { DiceView } from "./view";
+import { ExtraButtonComponent, setTooltip } from 'obsidian';
+import { random, rollIntervals, bounce, clickToCopy, first, sum, rollD66 } from '../../utils';
+import { RollColor } from './types';
+import { DiceView } from './view';
 
 export class Dice {
   min: number = 1;
   max: number = 20;
-  el: HTMLElement;
-  resultsEl: HTMLElement;
+  el!: HTMLElement;
+  resultsEl!: HTMLElement;
 
-  constructor(private view: DiceView, private type: string) {
+  constructor(
+    private view: DiceView,
+    private type: string,
+  ) {
     switch (type) {
-      case "d4":
+      case 'd4':
         this.max = 4;
         break;
-      case "d6":
+      case 'd6':
         this.max = 6;
         break;
-      case "d8":
+      case 'd8':
         this.max = 8;
         break;
-      case "d10":
+      case 'd10':
         this.max = 10;
         break;
-      case "d12":
+      case 'd12':
         this.max = 12;
         break;
-      case "d20":
+      case 'd20':
         this.max = 20;
         break;
-      case "d100":
+      case 'd100':
         this.max = 100;
         break;
-      case "d66":
+      case 'd66':
         this.min = 11;
         this.max = 66;
         break;
-      case "dF":
+      case 'dF':
         this.min = -1;
         this.max = 1;
         break;
@@ -54,44 +49,50 @@ export class Dice {
   }
 
   format(value: number): string {
-    if (this.type === "dF") {
-      if (value === -1) return "-";
-      if (value === +1) return "+";
-      return "▢";
+    if (this.type === 'dF') {
+      if (value === -1) return '-';
+      if (value === +1) return '+';
+      return '▢';
     } else {
       return value.toString();
     }
   }
 
   addResult(color: RollColor) {
-    let value = this.type === "d66" ? rollD66() : random(this.min, this.max);
+    let value = this.type === 'd66' ? rollD66() : random(this.min, this.max);
 
     this.view.rolls[this.type] = this.view.rolls[this.type] || [];
-    const rollIndex = this.view.rolls[this.type].length;
-    this.view.rolls[this.type][rollIndex] = [value, color];
+    const typeRolls = this.view.rolls[this.type];
+    if (typeRolls === undefined) {
+      throw new Error(`Failed to initialize rolls for type: ${this.type}`);
+    }
+    const rollIndex = typeRolls.length;
+    typeRolls[rollIndex] = [value, color];
 
-    const valueEl = this.resultsEl.createDiv(
-      `dice-result-value dice-color-${color}`
-    );
+    const valueEl = this.resultsEl.createDiv(`dice-result-value dice-color-${color}`);
     valueEl.setText(this.format(value));
 
     let i = 0;
     const reroll = () => {
-      if (this.view.rolls[this.type][rollIndex]) {
-        value = this.type === "d66" ? rollD66() : random(this.min, this.max, value);
-        this.view.rolls[this.type][rollIndex][0] = value;
+      const currentTypeRolls = this.view.rolls[this.type];
+      if (currentTypeRolls === undefined) return;
+      const rollEntry = currentTypeRolls[rollIndex];
+      if (rollEntry) {
+        value = this.type === 'd66' ? rollD66() : random(this.min, this.max, value);
+        rollEntry[0] = value;
         valueEl.setText(this.format(value));
-        if (this.type === "dF") {
+        if (this.type === 'dF') {
           if (value) {
-            valueEl.classList.remove("dice-fudge-0");
+            valueEl.classList.remove('dice-fudge-0');
           } else {
-            valueEl.classList.add("dice-fudge-0");
+            valueEl.classList.add('dice-fudge-0');
           }
         }
 
         i++;
-        if (rollIntervals[i]) {
-          setTimeout(reroll, rollIntervals[i]);
+        const interval = rollIntervals[i];
+        if (interval !== undefined) {
+          setTimeout(reroll, interval);
         } else {
           // To prevent double-tap bug on mobile
           const preventClick = bounce(1000, true);
@@ -101,10 +102,7 @@ export class Dice {
             const { shiftKey, ctrlKey, metaKey, altKey } = event;
             const anyKey = shiftKey || ctrlKey || metaKey || altKey;
 
-            const [single, total] = this.view.formatForClipboard(
-              value,
-              this.type
-            );
+            const [single, total] = this.view.formatForClipboard(value, this.type);
 
             if (anyKey) {
               clickToCopy(total)(event);
@@ -117,7 +115,13 @@ export class Dice {
               clickToCopy(single)(event);
               if (this.view.view.settings.diceDeleteOnCopy) {
                 valueEl.remove();
-                this.view.rolls[this.type][rollIndex][0] = NaN;
+                const deleteTypeRolls = this.view.rolls[this.type];
+                if (deleteTypeRolls !== undefined) {
+                  const deleteRollEntry = deleteTypeRolls[rollIndex];
+                  if (deleteRollEntry !== undefined) {
+                    deleteRollEntry[0] = NaN;
+                  }
+                }
                 this.updateTooltip(this.type);
               }
             }
@@ -126,10 +130,7 @@ export class Dice {
           valueEl.oncontextmenu = (event) => {
             event.preventDefault();
             event.stopPropagation();
-            const [_single, total] = this.view.formatForClipboard(
-              value,
-              this.type
-            );
+            const [_single, total] = this.view.formatForClipboard(value, this.type);
             clickToCopy(total)(event);
             if (this.view.view.settings.diceDeleteOnCopy) {
               this.resultsEl.empty();
@@ -150,7 +151,7 @@ export class Dice {
     const rolls = this.view.getRolls(dice);
     const total = sum(rolls.map(first));
 
-    let text = "";
+    let text = '';
     if (rolls.length === 1) {
       text = `${dice}: ${total}`;
     } else if (rolls.length > 1) {
@@ -159,23 +160,17 @@ export class Dice {
 
     setTooltip(this.resultsEl, text, {
       delay: 0,
-      placement: "bottom",
+      placement: 'bottom',
     });
   }
 
   private generateDOM() {
-    this.el = this.view.btnsEl.createDiv(
-      `dice-variant dice-variant-${this.type}`
-    );
+    this.el = this.view.btnsEl.createDiv(`dice-variant dice-variant-${this.type}`);
 
-    this.resultsEl = this.el.createDiv(
-      `dice-results dice-results-${this.type}`
-    );
+    this.resultsEl = this.el.createDiv(`dice-results dice-results-${this.type}`);
     this.view.resultEls[this.type] = this.resultsEl;
 
-    const btnEl = new ExtraButtonComponent(this.el)
-      .setIcon(`srt-${this.type}`)
-      .setTooltip(`Roll ${this.type}`);
+    const btnEl = new ExtraButtonComponent(this.el).setIcon(`srt-${this.type}`).setTooltip(`Roll ${this.type}`);
 
     // To prevent double-tap bug on mobile
     const preventClick = bounce(1000, true);

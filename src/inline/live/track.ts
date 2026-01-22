@@ -1,7 +1,7 @@
-import { SyntaxNode } from "@lezer/common";
-import { EditorView, WidgetType } from "@codemirror/view";
-import { TrackWidgetBase, TRACK_REGEX } from "../base";
-import { focusOnNode } from "./shared";
+import { SyntaxNode } from '@lezer/common';
+import { EditorView, WidgetType } from '@codemirror/view';
+import { TrackWidgetBase, TRACK_REGEX } from '../base';
+import { focusOnNode } from './shared';
 
 export { TRACK_REGEX };
 

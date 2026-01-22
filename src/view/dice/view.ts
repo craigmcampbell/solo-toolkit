@@ -1,13 +1,13 @@
-import { SoloToolkitView as View } from "../index";
-import { sum, first } from "../../utils";
-import { Dice } from "./dice";
-import { Roll } from "./types";
+import { SoloToolkitView as View } from '../index';
+import { sum, first } from '../../utils';
+import { Dice } from './dice';
+import { Roll } from './types';
 
 export class DiceView {
   view: View;
   dice: Record<string, Dice> = {};
   rolls: Record<string, Roll[]> = {};
-  btnsEl: HTMLElement;
+  btnsEl!: HTMLElement;
   resultEls: { [key: string]: HTMLElement } = {};
 
   constructor(view: View) {
@@ -18,19 +18,19 @@ export class DiceView {
     this.rolls = {};
 
     this.resultEls = {};
-    this.btnsEl = this.view.tabViewEl.createDiv("dice-buttons");
+    this.btnsEl = this.view.tabViewEl.createDiv('dice-buttons');
     this.btnsEl.empty();
 
     this.dice = {
-      d4: new Dice(this, "d4"),
-      d6: new Dice(this, "d6"),
-      d8: new Dice(this, "d8"),
-      d10: new Dice(this, "d10"),
-      d12: new Dice(this, "d12"),
-      d20: new Dice(this, "d20"),
-      d66: new Dice(this, "d66"),
-      d100: new Dice(this, "d100"),
-      dF: new Dice(this, "dF"),
+      d4: new Dice(this, 'd4'),
+      d6: new Dice(this, 'd6'),
+      d8: new Dice(this, 'd8'),
+      d10: new Dice(this, 'd10'),
+      d12: new Dice(this, 'd12'),
+      d20: new Dice(this, 'd20'),
+      d66: new Dice(this, 'd66'),
+      d100: new Dice(this, 'd100'),
+      dF: new Dice(this, 'dF'),
     };
   }
 
@@ -52,29 +52,29 @@ export class DiceView {
     const singleStr = `${dice}: ${value}`;
     const totalStr = `${size}${dice}: ${total}`;
     const inlineSingleStr = `${dice} = ${value}`;
-    const inlineTotalStr = `${size > 1 ? size : ""}${dice} = ${total}`;
+    const inlineTotalStr = `${size > 1 ? size : ''}${dice} = ${total}`;
     switch (this.view.settings.diceClipboardMode) {
-      case "plain":
+      case 'plain':
         return [singleStr, totalStr];
-      case "parenthesis":
+      case 'parenthesis':
         return [`(${singleStr})`, `(${totalStr})`];
-      case "square":
+      case 'square':
         return [`[${singleStr}]`, `[${totalStr}]`];
-      case "curly":
+      case 'curly':
         return [`{${singleStr}}`, `{${totalStr}}`];
-      case "code":
+      case 'code':
         return [`\`${singleStr}\``, `\`${totalStr}\``];
-      case "code+parenthesis":
+      case 'code+parenthesis':
         return [`\`(${singleStr})\``, `\`(${totalStr})\``];
-      case "code+square":
+      case 'code+square':
         return [`\`[${singleStr}]\``, `\`[${totalStr}]\``];
-      case "code+curly":
+      case 'code+curly':
         return [`\`{${singleStr}}\``, `\`{${totalStr}}\``];
-      case "inline":
+      case 'inline':
         return [`\`${inlineSingleStr}\``, `\`${inlineTotalStr}\``];
-      case "inline-small":
+      case 'inline-small':
         return [`\`${inlineSingleStr}\``, `\`${inlineTotalStr}\``];
-      case "inline-large":
+      case 'inline-large':
         return [`\`${inlineSingleStr}\``, `\`${inlineTotalStr}\``];
       default:
         return [singleStr, totalStr];

@@ -1,6 +1,6 @@
-import { TFile, App } from "obsidian";
-import { replaceInFile } from "src/utils/plugin";
-import { DiceWidgetBase, DICE_REGEX, DICE_REGEX_G } from "../base";
+import { TFile, App } from 'obsidian';
+import { replaceInFile } from 'src/utils/plugin';
+import { DiceWidgetBase, DICE_REGEX, DICE_REGEX_G } from '../base';
 
 export { DICE_REGEX };
 
@@ -36,7 +36,7 @@ export class DiceWidget {
       regex: DICE_REGEX_G,
       lineStart: this.lineStart,
       lineEnd: this.lineEnd,
-      newValue: this.base.getText("`"),
+      newValue: this.base.getText('`'),
       replaceIndex: this.index,
     });
   }

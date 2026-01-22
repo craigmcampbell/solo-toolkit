@@ -57,6 +57,7 @@ function rollD66(): number {
 **Location**: `src/view/word/customdict.ts`
 
 The `CustomDict` class will be extended to:
+
 - Store d66 validation state
 - Use d66 rolling logic when appropriate
 - Map d66 results (11-66) to array indices (0-35)
@@ -65,7 +66,7 @@ The `CustomDict` class will be extended to:
 class CustomDict {
   private isD66Table: boolean = false;
   private d66ValidationError?: string;
-  
+
   // Maps d66 result (11-66) to array index (0-35)
   private d66ToIndex(d66Value: number): number {
     const tens = Math.floor(d66Value / 10);
@@ -90,7 +91,7 @@ class Dice {
       this.max = 66;
       break;
   }
-  
+
   // Override random generation for d66
   private rollValue(): number {
     if (this.type === "d66") {
@@ -114,6 +115,7 @@ A new d66 icon will be added to the icon registry following the existing pattern
 D66 tables are markdown files with exactly 36 entries (excluding blank lines, section headers, and frontmatter). The filename must contain "d66" (case-insensitive).
 
 **Example 1: Simple entries (exactly 36 lines)**
+
 ```markdown
 Wandering merchant
 Abandoned campsite
@@ -123,15 +125,17 @@ Wild animal tracks
 ```
 
 **Example 2: Numbered entries (optional, exactly 36 lines)**
+
 ```markdown
 11. The old mill is haunted
 12. Bandits on the north road
 13. Strange lights in the forest
-...
-66. The king is secretly ill
+    ...
+14. The king is secretly ill
 ```
 
 **Example 3: With sections (36 entries + section headers)**
+
 ```markdown
 # Urban
 
@@ -151,6 +155,7 @@ Animal migration
 ### D66 Result Mapping
 
 The d66 value maps to array indices as follows:
+
 - d66 result 11 → index 0
 - d66 result 12 → index 1
 - ...
@@ -173,6 +178,7 @@ When a d66 table has an incorrect number of entries:
 4. **User Feedback**: When button clicked, error displayed instead of rolling
 
 Error message format:
+
 ```
 d66 table requires exactly 36 entries, found {count}
 ```
@@ -209,104 +215,103 @@ We will use a minimal unit testing approach focused on core logic:
 
 We will use [fast-check](https://fast-check.dev/) for property-based testing in TypeScript.
 
-
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+_A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees._
 
 ### Property 1: d66 filename detection
 
-*For any* filename, if it contains "d66" (case-insensitive), then the parser should identify it as a d66 table; otherwise it should not.
+_For any_ filename, if it contains "d66" (case-insensitive), then the parser should identify it as a d66 table; otherwise it should not.
 
 **Validates: Requirements 1.1**
 
 ### Property 2: d66 roll validity
 
-*For any* d66 roll result, the value should be in the range 11-66 and both digits should be in the range 1-6 (no digits 0, 7, 8, or 9).
+_For any_ d66 roll result, the value should be in the range 11-66 and both digits should be in the range 1-6 (no digits 0, 7, 8, or 9).
 
 **Validates: Requirements 1.2, 3.2**
 
 ### Property 3: d66 index mapping bijection
 
-*For any* valid d66 value (11-66), mapping it to an array index (0-35) and back should produce the original d66 value.
+_For any_ valid d66 value (11-66), mapping it to an array index (0-35) and back should produce the original d66 value.
 
 **Validates: Requirements 1.2**
 
 ### Property 4: d66 table validation
 
-*For any* table identified as d66, validation should pass if and only if the table contains exactly 36 entries.
+_For any_ table identified as d66, validation should pass if and only if the table contains exactly 36 entries.
 
 **Validates: Requirements 1.3, 1.4, 1.5**
 
 ### Property 5: Invalid d66 table error display
 
-*For any* invalid d66 table, attempting to roll should display an error message instead of a result.
+_For any_ invalid d66 table, attempting to roll should display an error message instead of a result.
 
 **Validates: Requirements 1.6**
 
 ### Property 6: d66 result display format
 
-*For any* d66 oracle roll, the displayed result should contain both the numeric d66 value and the corresponding table entry text.
+_For any_ d66 oracle roll, the displayed result should contain both the numeric d66 value and the corresponding table entry text.
 
 **Validates: Requirements 2.1, 2.3**
 
 ### Property 7: d66 clipboard content
 
-*For any* d66 oracle result copied to clipboard, the clipboard content should include the numeric d66 value.
+_For any_ d66 oracle result copied to clipboard, the clipboard content should include the numeric d66 value.
 
 **Validates: Requirements 2.2**
 
 ### Property 8: d66 dice display format
 
-*For any* d66 dice roll, the displayed value should be a two-digit number in the range 11-66.
+_For any_ d66 dice roll, the displayed value should be a two-digit number in the range 11-66.
 
 **Validates: Requirements 3.3**
 
 ### Property 9: d66 dice clipboard consistency
 
-*For any* d66 dice result, copying to clipboard should follow the same format rules as other dice types (respecting the diceClipboardMode setting).
+_For any_ d66 dice result, copying to clipboard should follow the same format rules as other dice types (respecting the diceClipboardMode setting).
 
 **Validates: Requirements 3.4**
 
 ### Property 10: d66 dice color coding
 
-*For any* d66 dice roll with modifier keys, the result should display with the same color coding as other dice types for the same modifier key combination.
+_For any_ d66 dice roll with modifier keys, the result should display with the same color coding as other dice types for the same modifier key combination.
 
 **Validates: Requirements 3.5**
 
 ### Property 11: d66 section organization
 
-*For any* d66 table with section headers, the parser should organize entries by section in the same way as non-d66 tables.
+_For any_ d66 table with section headers, the parser should organize entries by section in the same way as non-d66 tables.
 
 **Validates: Requirements 6.1**
 
 ### Property 12: d66 template substitution
 
-*For any* d66 table entry containing template placeholders, the oracle system should perform substitution following the same rules as non-d66 tables.
+_For any_ d66 table entry containing template placeholders, the oracle system should perform substitution following the same rules as non-d66 tables.
 
 **Validates: Requirements 6.2**
 
 ### Property 13: d66 markdown rendering
 
-*For any* d66 table entry containing markdown formatting, the displayed result should render the markdown correctly.
+_For any_ d66 table entry containing markdown formatting, the displayed result should render the markdown correctly.
 
 **Validates: Requirements 6.3**
 
 ### Property 14: d66 subfolder organization
 
-*For any* d66 table in a subfolder, the UI should create tabs and buttons following the same organization rules as non-d66 tables.
+_For any_ d66 table in a subfolder, the UI should create tabs and buttons following the same organization rules as non-d66 tables.
 
 **Validates: Requirements 6.4**
 
 ### Property 15: d66 number prefix preservation
 
-*For any* d66 table entry starting with a valid d66 number (11-66) followed by a separator, the parser should preserve the number in the entry content.
+_For any_ d66 table entry starting with a valid d66 number (11-66) followed by a separator, the parser should preserve the number in the entry content.
 
 **Validates: Requirements 7.1, 7.2**
 
 ### Property 16: d66 plain entry parsing
 
-*For any* d66 table entry not starting with a d66 number pattern, the parser should treat the entire line as entry content.
+_For any_ d66 table entry not starting with a d66 number pattern, the parser should treat the entire line as entry content.
 
 **Validates: Requirements 7.3**
 
@@ -325,6 +330,7 @@ function isD66Filename(filename: string): boolean {
 ### Entry Counting Logic
 
 When counting entries for validation, the parser will exclude:
+
 - Blank lines
 - Lines starting with `#` (headers)
 - Frontmatter content (between `---` markers)
@@ -341,6 +347,7 @@ function hasD66Prefix(line: string): boolean {
 ```
 
 This matches patterns like:
+
 - `11. Entry text`
 - `23: Entry text`
 - `45 - Entry text`
@@ -370,12 +377,12 @@ The build script will be updated to copy files to the test vault:
 
 ```javascript
 // In esbuild.config.mjs
-const testVaultPath = './test-vault/.obsidian/plugins/solo-rpg-toolkit';
+const testVaultPath = "./test-vault/.obsidian/plugins/solo-rpg-toolkit";
 
 // After build, copy files
-fs.copyFileSync('./dist/main.js', `${testVaultPath}/main.js`);
-fs.copyFileSync('./dist/styles.css', `${testVaultPath}/styles.css`);
-fs.copyFileSync('./manifest.json', `${testVaultPath}/manifest.json`);
+fs.copyFileSync("./dist/main.js", `${testVaultPath}/main.js`);
+fs.copyFileSync("./dist/styles.css", `${testVaultPath}/styles.css`);
+fs.copyFileSync("./manifest.json", `${testVaultPath}/manifest.json`);
 ```
 
 A new npm script will be added:
@@ -395,6 +402,7 @@ D66 tables will be discovered using the existing oracle table discovery mechanis
 ### Parser Integration
 
 The `parseFileContent` function in `src/view/word/parser.ts` will be extended to:
+
 1. Accept a filename parameter
 2. Detect d66 tables
 3. Validate entry count for d66 tables
@@ -403,6 +411,7 @@ The `parseFileContent` function in `src/view/word/parser.ts` will be extended to
 ### CustomDict Integration
 
 The `CustomDict` class in `src/view/word/customdict.ts` will:
+
 1. Store d66 status and validation errors
 2. Use `rollD66()` instead of `randomFrom()` for d66 tables
 3. Map d66 results to array indices
@@ -411,6 +420,7 @@ The `CustomDict` class in `src/view/word/customdict.ts` will:
 ### Dice View Integration
 
 The `Dice` class in `src/view/dice/dice.ts` will:
+
 1. Add "d66" case to the constructor
 2. Override the random generation for d66 type
 3. Use the same display and interaction patterns as existing dice
@@ -431,6 +441,7 @@ No performance degradation expected for existing functionality.
 ## Backward Compatibility
 
 This feature is fully backward compatible:
+
 - Existing tables without "d66" in filename are unaffected
 - Existing dice rolling functionality unchanged
 - No changes to settings or user configuration required
@@ -439,6 +450,7 @@ This feature is fully backward compatible:
 ## Future Enhancements
 
 Potential future improvements not included in this design:
+
 - Support for other dice combination formats (d88, d00, etc.)
 - Custom d66 mappings (non-linear distributions)
 - Visual d66 dice animation

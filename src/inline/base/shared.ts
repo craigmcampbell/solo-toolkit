@@ -1,5 +1,5 @@
-import { Menu } from "obsidian";
-import { SubMenuItem } from "./types";
+import { Menu, MenuItem } from 'obsidian';
+import { SubMenuItem } from './types';
 
 type MenuItemOption = {
   title: string;
@@ -9,7 +9,7 @@ type MenuItemOption = {
   subMenu?: MenuItemBlueprint[];
 };
 
-type MenuItemSeparator = "-";
+type MenuItemSeparator = '-';
 
 type MenuItemBlueprint = MenuItemOption | MenuItemSeparator | undefined;
 
@@ -17,7 +17,7 @@ export const createMenu = (items: MenuItemBlueprint[]): Menu => {
   const menu = new Menu();
 
   for (const item of items) {
-    if (item === "-") {
+    if (item === '-') {
       menu.addSeparator();
     } else if (item) {
       menu.addItem(createItem(item));
@@ -27,38 +27,30 @@ export const createMenu = (items: MenuItemBlueprint[]): Menu => {
   return menu;
 };
 
-const createItem = (item: MenuItemOption) => (menuItem: SubMenuItem) => {
-  menuItem.setTitle(item.title);
+const createItem = (item: MenuItemOption) => (menuItem: MenuItem) => {
+  const subMenuItem = menuItem as SubMenuItem;
+  subMenuItem.setTitle(item.title);
 
   if (item.checked) {
-    menuItem.setChecked(item.checked);
+    subMenuItem.setChecked(item.checked);
   }
   if (item.disabled) {
-    menuItem.setDisabled(item.disabled);
+    subMenuItem.setDisabled(item.disabled);
   }
   if (item.onClick) {
-    menuItem.onClick(item.onClick);
+    subMenuItem.onClick(item.onClick);
   }
 
   if (item.subMenu) {
-    const subMenuItem = menuItem.setSubmenu();
+    const subMenu = subMenuItem.setSubmenu();
     for (const subItem of item.subMenu) {
-      if (subItem === "-") {
-        subMenuItem.addSeparator();
+      if (subItem === '-') {
+        subMenu.addSeparator();
       } else if (subItem) {
-        subMenuItem.addItem(createItem(subItem));
+        subMenu.addItem(createItem(subItem));
       }
     }
   }
 };
 
-export const KNOWN_COLORS = [
-  "red",
-  "orange",
-  "yellow",
-  "green",
-  "cyan",
-  "blue",
-  "purple",
-  "pink",
-];
+export const KNOWN_COLORS = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'];

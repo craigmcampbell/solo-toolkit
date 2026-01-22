@@ -1,11 +1,11 @@
-import { MarkdownPostProcessorContext, TFile } from "obsidian";
-import { CountWidget, COUNT_REGEX } from "./count";
-import { CountLimitWidget, COUNT_LIMIT_REGEX } from "./countlimit";
-import { TrackWidget, TRACK_REGEX } from "./track";
-import { ClockWidget, CLOCK_REGEX } from "./clock";
-import { DiceWidget, DICE_REGEX } from "./dice";
-import { SpaceWidget, SPACE_REGEX } from "./space";
-import Plugin from "../../main";
+import { MarkdownPostProcessorContext, TFile } from 'obsidian';
+import { CountWidget, COUNT_REGEX } from './count';
+import { CountLimitWidget, COUNT_LIMIT_REGEX } from './countlimit';
+import { TrackWidget, TRACK_REGEX } from './track';
+import { ClockWidget, CLOCK_REGEX } from './clock';
+import { DiceWidget, DICE_REGEX } from './dice';
+import { SpaceWidget, SPACE_REGEX } from './space';
+import Plugin from '../../main';
 
 // Reading view inline elements
 export const soloToolkitPostprocessor = (plugin: Plugin) => {
@@ -14,7 +14,7 @@ export const soloToolkitPostprocessor = (plugin: Plugin) => {
   return (element: HTMLElement, ctx: MarkdownPostProcessorContext) => {
     if (!plugin.settings.inlineCounters) return;
 
-    const nodeList = element.findAll("code");
+    const nodeList = element.findAll('code');
     if (!nodeList.length) return;
     const file = plugin.app.vault.getAbstractFileByPath(ctx.sourcePath);
     if (!(file instanceof TFile)) return;
@@ -34,6 +34,7 @@ export const soloToolkitPostprocessor = (plugin: Plugin) => {
 
     for (let i = 0; i < nodeList.length; i++) {
       const node = nodeList[i];
+      if (node === undefined) continue;
       const mdText = `\`${node.innerText}\``;
 
       // `d20`
@@ -103,9 +104,7 @@ export const soloToolkitPostprocessor = (plugin: Plugin) => {
 
       // ` `
       if (SPACE_REGEX.test(mdText)) {
-        const thisWidgetIndex = `${
-          ctx.sourcePath
-        }.${lineStart}.${lineEnd}.${indexMap.space++}`;
+        const thisWidgetIndex = `${ctx.sourcePath}.${lineStart}.${lineEnd}.${indexMap.space++}`;
         const widget = new SpaceWidget({
           originalText: mdText,
           initialWidth: spaceStore[thisWidgetIndex] || 0,

@@ -1,6 +1,6 @@
-import { TFile, App } from "obsidian";
-import { replaceInFile } from "src/utils/plugin";
-import { ClockWidgetBase, CLOCK_REGEX, CLOCK_REGEX_G } from "../base";
+import { TFile, App } from 'obsidian';
+import { replaceInFile } from 'src/utils/plugin';
+import { ClockWidgetBase, CLOCK_REGEX, CLOCK_REGEX_G } from '../base';
 
 export { CLOCK_REGEX };
 
@@ -36,7 +36,7 @@ export class ClockWidget {
       regex: CLOCK_REGEX_G,
       lineStart: this.lineStart,
       lineEnd: this.lineEnd,
-      newValue: this.base.getText("`"),
+      newValue: this.base.getText('`'),
       replaceIndex: this.index,
     });
   }

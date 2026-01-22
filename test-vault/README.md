@@ -5,6 +5,7 @@ This is a minimal Obsidian vault configured for testing the Solo RPG Toolkit plu
 ## Purpose
 
 The test vault allows developers to:
+
 - Quickly test plugin changes without affecting a personal vault
 - Verify plugin functionality in a clean environment
 - Test with sample oracle tables and configurations
@@ -28,6 +29,7 @@ npm run dev:vault
 ```
 
 This will:
+
 - Watch for file changes
 - Rebuild automatically
 - Copy updated files to the test vault
@@ -43,6 +45,7 @@ npm run build
 ## Test Files
 
 The `Tables/` directory contains sample oracle files for testing:
+
 - **d66 tables**: Tables with "d66" in the filename for testing d66 rolling
 - **Regular tables**: Standard oracle tables for comparison
 - **Feature tests**: Tables demonstrating sections, templates, markdown, etc.
@@ -58,16 +61,19 @@ The `Tables/` directory contains sample oracle files for testing:
 ## Troubleshooting
 
 ### Plugin Not Loading
+
 - Check that files exist in `.obsidian/plugins/solo-rpg-toolkit/`
 - Verify `main.js`, `styles.css`, and `manifest.json` are present
 - Check Obsidian console (Ctrl/Cmd+Shift+I) for errors
 
 ### Changes Not Appearing
+
 - Reload Obsidian (Ctrl/Cmd+R)
 - Check that build completed successfully
 - Verify files were copied to test vault
 
 ### Build Errors
+
 - Run `npm install` to ensure dependencies are installed
 - Check for TypeScript errors with `npm run build`
 

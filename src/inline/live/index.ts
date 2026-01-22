@@ -1,9 +1,5 @@
-import { syntaxTree } from "@codemirror/language";
-import {
-  RangeSetBuilder,
-  EditorSelection,
-  SelectionRange,
-} from "@codemirror/state";
+import { syntaxTree } from '@codemirror/language';
+import { RangeSetBuilder, EditorSelection, SelectionRange } from '@codemirror/state';
 import {
   Decoration,
   DecorationSet,
@@ -12,15 +8,15 @@ import {
   PluginSpec,
   EditorView,
   ViewPlugin,
-} from "@codemirror/view";
-import { editorLivePreviewField } from "obsidian";
-import { CountWidget, COUNT_REGEX } from "./count";
-import { CountLimitWidget, COUNT_LIMIT_REGEX } from "./countlimit";
-import { TrackWidget, TRACK_REGEX } from "./track";
-import { ClockWidget, CLOCK_REGEX } from "./clock";
-import { DiceWidget, DICE_REGEX } from "./dice";
-import { SpaceWidget, SPACE_REGEX } from "./space";
-import Plugin from "../../main";
+} from '@codemirror/view';
+import { editorLivePreviewField } from 'obsidian';
+import { CountWidget, COUNT_REGEX } from './count';
+import { CountLimitWidget, COUNT_LIMIT_REGEX } from './countlimit';
+import { TrackWidget, TRACK_REGEX } from './track';
+import { ClockWidget, CLOCK_REGEX } from './clock';
+import { DiceWidget, DICE_REGEX } from './dice';
+import { SpaceWidget, SPACE_REGEX } from './space';
+import Plugin from '../../main';
 
 type BuildMeta = string;
 
@@ -28,7 +24,7 @@ let pluginRef: Plugin;
 
 // Live preview mode inline elements
 class TrackPlugin implements PluginValue {
-  decorations: DecorationSet;
+  decorations!: DecorationSet;
   previousBuildMeta: BuildMeta[] = [];
   spaceStore: Record<BuildMeta, number> = {};
   spaceStoreIndex: Record<number, number> = {};
@@ -39,10 +35,8 @@ class TrackPlugin implements PluginValue {
 
   update(update: ViewUpdate) {
     const isLivePreview = update.state.field(editorLivePreviewField);
-    const shouldDisable =
-      !pluginRef?.settings?.inlineCounters || !isLivePreview;
-    const shouldUpdate =
-      update.docChanged || update.viewportChanged || update.selectionSet;
+    const shouldDisable = !pluginRef?.settings?.inlineCounters || !isLivePreview;
+    const shouldUpdate = update.docChanged || update.viewportChanged || update.selectionSet;
 
     if (shouldDisable) {
       this.decorations = Decoration.none;
@@ -67,7 +61,7 @@ class TrackPlugin implements PluginValue {
         from,
         to,
         enter: (node) => {
-          if (node.type.name !== "inline-code") return;
+          if (node.type.name !== 'inline-code') return;
 
           const from = node.from - 1;
           const to = node.to + 1;
@@ -90,7 +84,7 @@ class TrackPlugin implements PluginValue {
                   originalNode: node.node,
                   originalText: text,
                 }),
-              })
+              }),
             );
           }
 
@@ -105,7 +99,7 @@ class TrackPlugin implements PluginValue {
                   originalNode: node.node,
                   originalText: text,
                 }),
-              })
+              }),
             );
           }
 
@@ -120,7 +114,7 @@ class TrackPlugin implements PluginValue {
                   originalNode: node.node,
                   originalText: text,
                 }),
-              })
+              }),
             );
           }
 
@@ -135,7 +129,7 @@ class TrackPlugin implements PluginValue {
                   originalNode: node.node,
                   originalText: text,
                 }),
-              })
+              }),
             );
           }
 
@@ -150,7 +144,7 @@ class TrackPlugin implements PluginValue {
                   originalNode: node.node,
                   originalText: text,
                 }),
-              })
+              }),
             );
           }
 
@@ -165,16 +159,13 @@ class TrackPlugin implements PluginValue {
                 widget: new SpaceWidget({
                   originalNode: node.node,
                   originalText: text,
-                  initialWidth:
-                    this.spaceStore[meta] ||
-                    this.spaceStoreIndex[thisWidgetIndex] ||
-                    0,
+                  initialWidth: this.spaceStore[meta] || this.spaceStoreIndex[thisWidgetIndex] || 0,
                   updateInitialWidth: (width: number) => {
                     this.spaceStore[meta] = width;
                     this.spaceStoreIndex[thisWidgetIndex] = width;
                   },
                 }),
-              })
+              }),
             );
             widgetIndex++;
           }
@@ -188,14 +179,8 @@ class TrackPlugin implements PluginValue {
     this.decorations = builder.finish();
   }
 
-  isRangeSelected(
-    from: number,
-    to: number,
-    selection: EditorSelection
-  ): boolean {
-    return !!selection.ranges.find(
-      (range: SelectionRange) => range.from <= to && range.to >= from
-    );
+  isRangeSelected(from: number, to: number, selection: EditorSelection): boolean {
+    return !!selection.ranges.find((range: SelectionRange) => range.from <= to && range.to >= from);
   }
 
   isMetaChanged(buildMeta: BuildMeta[]): boolean {

@@ -1,8 +1,8 @@
-import { dictionary } from "./dictionary";
-import { random, randomFrom } from "./dice";
-import { an, capitalize, identity } from "./helpers";
+import { dictionary } from './dictionary';
+import { random, randomFrom } from './dice';
+import { an, capitalize, identity } from './helpers';
 
-export const vowels = ["a", "e", "i", "o", "u"];
+export const vowels = ['a', 'e', 'i', 'o', 'u'];
 
 const getNoun = () => randomFrom(dictionary.nouns);
 const getVerb = () => randomFrom(dictionary.verbs);
@@ -13,57 +13,68 @@ const getSubject = () => capitalize(`${getAdjective()} ${getNoun()}`);
 const getAction = () => capitalize(`${getVerb()} ${getAdverb()}`);
 
 const getGoal = () => {
-  const adverb = Math.random() > 0.7 ? getAdverb() : "";
+  const adverb = Math.random() > 0.7 ? getAdverb() : '';
   const verb = getVerb();
-  const adjective = Math.random() > 0.3 ? getAdjective() : "";
+  const adjective = Math.random() > 0.3 ? getAdjective() : '';
   const noun = getNoun();
   const a = an(adjective || noun);
 
-  return ["To", adverb, verb, a, adjective, noun].filter(identity).join(" ");
+  return ['To', adverb, verb, a, adjective, noun].filter(identity).join(' ');
 };
 
 const getName1 = () => {
-  let result = "";
+  let result = '';
 
   let i, j;
   const syllables = randomFrom([1, 2, 2, 2, 2, 2, 2, 3, 3, 4]);
   for (let syllable = 0; syllable < syllables; syllable++) {
     i = Math.floor(Math.random() * dictionary.names1.length);
-    j = Math.floor(Math.random() * dictionary.names1[i].length);
-    result += dictionary.names1[i][j];
+    const nameRow = dictionary.names1[i];
+    if (nameRow !== undefined) {
+      j = Math.floor(Math.random() * nameRow.length);
+      const nameChar = nameRow[j];
+      if (nameChar !== undefined) {
+        result += nameChar;
+      }
+    }
   }
 
   return capitalize(result);
 };
 
 const getName2 = () => {
-  let result = "";
+  let result = '';
 
   let i, j;
   const syllables = randomFrom([1, 2, 2, 2, 2, 2, 2, 3, 3, 4]);
   for (let syllable = 0; syllable < syllables; syllable++) {
     i = Math.floor(Math.random() * dictionary.names2.length);
-    j = Math.floor(Math.random() * dictionary.names2[i].length);
-    result += dictionary.names2[i][j];
+    const nameRow = dictionary.names2[i];
+    if (nameRow !== undefined) {
+      j = Math.floor(Math.random() * nameRow.length);
+      const nameChar = nameRow[j];
+      if (nameChar !== undefined) {
+        result += nameChar;
+      }
+    }
   }
 
   return capitalize(result);
 };
 
 const getName3 = () => {
-  let result = "";
+  let result = '';
 
   let i = 0;
-  let toAdd: [string, number];
-  let type: "vowel" | "consonant" = "vowel";
-  const syllables = randomFrom([
-    1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9,
-  ]);
+  let toAdd: [string, number] | undefined;
+  let type: 'vowel' | 'consonant' = 'vowel';
+  const syllables = randomFrom([1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9]);
   for (let syllable = 0; syllable < syllables; syllable++) {
     try {
       do {
         i = Math.floor(Math.random() * dictionary.names3[type].length);
         toAdd = dictionary.names3[type][i];
+        if (toAdd === undefined) break;
         // Check if valid syllable location
         if (syllable === 0) {
           // first syllable
@@ -76,26 +87,34 @@ const getName3 = () => {
           if (toAdd[1] & 4) break;
         }
       } while (true);
-      result += toAdd[0];
+      if (toAdd !== undefined) {
+        result += toAdd[0];
+      }
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
-    type = type === "vowel" ? "consonant" : "vowel";
+    type = type === 'vowel' ? 'consonant' : 'vowel';
   }
 
   return capitalize(result);
 };
 
 const getName4 = () => {
-  return (
-    randomFrom(dictionary.names4[0]) + " " + randomFrom(dictionary.names4[1])
-  );
+  const firstName = dictionary.names4[0];
+  const lastName = dictionary.names4[1];
+  if (firstName === undefined || lastName === undefined) {
+    throw new Error('Name dictionary not properly initialized');
+  }
+  return randomFrom(firstName) + ' ' + randomFrom(lastName);
 };
 
 const getNames = [getName1, getName2, getName3, getName4, getName4, getName4];
 const getSomeName = () => {
   const id = random(0, 5);
   const callback = getNames[id];
+  if (callback === undefined) {
+    throw new Error('Invalid name generator index');
+  }
   if (id <= 2) {
     if (Math.random() > 0.9) {
       return `${callback()} ${callback()} ${callback()}`;
@@ -135,21 +154,18 @@ const getSkills = () => {
   return capitalize(`${goodStr} but ${badStr}`);
 };
 
-const getTownName = () =>
-  capitalize(
-    randomFrom(dictionary.settlements[0]) +
-      randomFrom(dictionary.settlements[1])
-  );
+const getTownName = () => {
+  const prefix = dictionary.settlements[0];
+  const suffix = dictionary.settlements[1];
+  if (prefix === undefined || suffix === undefined) {
+    throw new Error('Settlement dictionary not properly initialized');
+  }
+  return capitalize(randomFrom(prefix) + randomFrom(suffix));
+};
 
-const getBuilding = () =>
-  capitalize(
-    `${randomFrom(dictionary.adjectives)} ${randomFrom(dictionary.buildings)}`
-  );
+const getBuilding = () => capitalize(`${randomFrom(dictionary.adjectives)} ${randomFrom(dictionary.buildings)}`);
 
-const getWilderness = () =>
-  capitalize(
-    `${randomFrom(dictionary.adjectives)} ${randomFrom(dictionary.locations)}`
-  );
+const getWilderness = () => capitalize(`${randomFrom(dictionary.adjectives)} ${randomFrom(dictionary.locations)}`);
 
 const getLocationDescription = () => {
   const word1 = randomFrom(dictionary.adjectives);
@@ -160,59 +176,59 @@ const getLocationDescription = () => {
 
 export const generateWord = (type: string): string => {
   switch (type) {
-    case "promptSubject":
+    case 'promptSubject':
       return getSubject();
-    case "promptAction":
+    case 'promptAction':
       return getAction();
-    case "promptGoal":
+    case 'promptGoal':
       return getGoal();
 
-    case "npcName":
+    case 'npcName':
       return getSomeName();
-    case "npcAspects":
+    case 'npcAspects':
       return getAspects();
-    case "npcSkills":
+    case 'npcSkills':
       return getSkills();
-    case "npcJob":
+    case 'npcJob':
       return getJob();
 
-    case "locName":
+    case 'locName':
       return getTownName();
-    case "locBuilding":
+    case 'locBuilding':
       return getBuilding();
-    case "locWilderness":
+    case 'locWilderness':
       return getWilderness();
-    case "locDescription":
+    case 'locDescription':
       return getLocationDescription();
 
     default:
-      return "";
+      return '';
   }
 };
 
 export const getDefaultDictionary = (type: string): string[] | undefined => {
   switch (type) {
-    case "noun":
+    case 'noun':
       return dictionary.nouns;
-    case "verb":
+    case 'verb':
       return dictionary.verbs;
-    case "adjective":
+    case 'adjective':
       return dictionary.adjectives;
-    case "adverb":
+    case 'adverb':
       return dictionary.adverbs;
-    case "job":
+    case 'job':
       return dictionary.occupations;
-    case "occupation":
+    case 'occupation':
       return dictionary.occupations;
-    case "aspect":
+    case 'aspect':
       return dictionary.descriptors;
-    case "descriptor":
+    case 'descriptor':
       return dictionary.descriptors;
-    case "town name":
+    case 'town name':
       return [getTownName(), getTownName(), getTownName(), getTownName()];
-    case "in wild":
+    case 'in wild':
       return dictionary.locations;
-    case "in town":
+    case 'in town':
       return dictionary.buildings;
     default:
       return undefined;

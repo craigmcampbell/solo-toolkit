@@ -1,27 +1,21 @@
-import {
-  App,
-  ItemView,
-  ExtraButtonComponent,
-  WorkspaceLeaf,
-  Platform,
-} from "obsidian";
-import { DiceView } from "./dice";
-import { DeckView } from "./deck";
-import { WordView } from "./word";
-import { OracleView } from "./oracle";
-import { SoloToolkitSettings, ViewType } from "../settings";
+import { App, ItemView, ExtraButtonComponent, WorkspaceLeaf, Platform } from 'obsidian';
+import { DiceView } from './dice';
+import { DeckView } from './deck';
+import { WordView } from './word';
+import { OracleView } from './oracle';
+import { SoloToolkitSettings, ViewType } from '../settings';
 
 interface DevApp extends App {
   isMobile?: boolean;
 }
 
-export const VIEW_TYPE = "MAIN_VIEW";
+export const VIEW_TYPE = 'MAIN_VIEW';
 
 const tabLabels = {
-  dice: "Dice",
-  deck: "Deck",
-  oracle: "Oracle",
-  word: "Ideas",
+  dice: 'Dice',
+  deck: 'Deck',
+  oracle: 'Oracle',
+  word: 'Ideas',
 };
 
 export class SoloToolkitView extends ItemView {
@@ -30,8 +24,8 @@ export class SoloToolkitView extends ItemView {
   public isMobile: boolean = false;
 
   public tab: ViewType;
-  tabPickerEl: HTMLElement;
-  public tabViewEl: HTMLElement;
+  tabPickerEl!: HTMLElement;
+  public tabViewEl!: HTMLElement;
 
   public dice: DiceView;
   public deck: DeckView;
@@ -41,12 +35,12 @@ export class SoloToolkitView extends ItemView {
   constructor(
     leaf: WorkspaceLeaf,
     settings: SoloToolkitSettings,
-    setSettings: (settings: Partial<SoloToolkitSettings>) => void
+    setSettings: (settings: Partial<SoloToolkitSettings>) => void,
   ) {
     super(leaf);
     this.settings = settings;
     this.setSettings = setSettings;
-    this.tab = this.settings.defaultView || "deck";
+    this.tab = this.settings.defaultView || 'deck';
     this.dice = new DiceView(this);
     this.deck = new DeckView(this);
     this.word = new WordView(this);
@@ -58,30 +52,27 @@ export class SoloToolkitView extends ItemView {
   }
 
   getIcon() {
-    return "srt-ribbon";
+    return 'srt-ribbon';
   }
 
   getDisplayText() {
-    return "Solo RPG Toolkit";
+    return 'Solo RPG Toolkit';
   }
 
   async onOpen() {
     const parent = this.contentEl;
     parent.empty();
 
-    this.isMobile =
-      (this.app as DevApp).isMobile ||
-      Platform.isIosApp ||
-      Platform.isAndroidApp;
+    this.isMobile = (this.app as DevApp).isMobile || Platform.isIosApp || Platform.isAndroidApp;
 
-    this.containerEl = parent.createDiv("srt-container");
-    this.tabViewEl = this.containerEl.createDiv("srt-tab");
-    this.tabPickerEl = this.containerEl.createDiv("srt-tab-picker");
+    this.containerEl = parent.createDiv('srt-container');
+    this.tabViewEl = this.containerEl.createDiv('srt-tab');
+    this.tabPickerEl = this.containerEl.createDiv('srt-tab-picker');
 
     if (this.isMobile) {
-      this.containerEl.classList.add("srt-mobile-layout");
+      this.containerEl.classList.add('srt-mobile-layout');
     } else {
-      this.containerEl.classList.add("srt-desktop-layout");
+      this.containerEl.classList.add('srt-desktop-layout');
     }
 
     this.createTabPicker();
@@ -101,40 +92,31 @@ export class SoloToolkitView extends ItemView {
     this.tabPickerEl.empty();
 
     const resetBtn = new ExtraButtonComponent(this.tabPickerEl)
-      .setIcon("refresh-ccw")
+      .setIcon('refresh-ccw')
       .setTooltip(`Reset ${tabLabels[this.tab].toLowerCase()}`)
       .onClick(() => {
-        if (this.tab === "word") this.word.reset();
-        if (this.tab === "oracle") this.oracle.reset();
-        if (this.tab === "deck") this.deck.reset();
-        if (this.tab === "dice") this.dice.reset();
+        if (this.tab === 'word') this.word.reset();
+        if (this.tab === 'oracle') this.oracle.reset();
+        if (this.tab === 'deck') this.deck.reset();
+        if (this.tab === 'dice') this.dice.reset();
         this.createTab();
       });
-    const updateResetBtnTooltip = () =>
-      resetBtn.setTooltip(`Reset ${tabLabels[this.tab].toLowerCase()}`);
+    const updateResetBtnTooltip = () => resetBtn.setTooltip(`Reset ${tabLabels[this.tab].toLowerCase()}`);
 
-    const btnsEl = this.tabPickerEl.createDiv("srt-tab-picker-tabs");
+    const btnsEl = this.tabPickerEl.createDiv('srt-tab-picker-tabs');
     const btns = {
-      word: new ExtraButtonComponent(btnsEl)
-        .setIcon("lightbulb")
-        .setTooltip(tabLabels.word),
-      oracle: new ExtraButtonComponent(btnsEl)
-        .setIcon("eye")
-        .setTooltip(tabLabels.oracle),
-      deck: new ExtraButtonComponent(btnsEl)
-        .setIcon("srt-deck")
-        .setTooltip(tabLabels.deck),
-      dice: new ExtraButtonComponent(btnsEl)
-        .setIcon("dices")
-        .setTooltip(tabLabels.dice),
+      word: new ExtraButtonComponent(btnsEl).setIcon('lightbulb').setTooltip(tabLabels.word),
+      oracle: new ExtraButtonComponent(btnsEl).setIcon('eye').setTooltip(tabLabels.oracle),
+      deck: new ExtraButtonComponent(btnsEl).setIcon('srt-deck').setTooltip(tabLabels.deck),
+      dice: new ExtraButtonComponent(btnsEl).setIcon('dices').setTooltip(tabLabels.dice),
     };
 
     const setCta = (tab: keyof typeof btns) => {
       for (const btn of Object.values(btns)) {
         if (btn === btns[tab]) {
-          btn.extraSettingsEl.classList.add("highlight");
+          btn.extraSettingsEl.classList.add('highlight');
         } else {
-          btn.extraSettingsEl.classList.remove("highlight");
+          btn.extraSettingsEl.classList.remove('highlight');
         }
       }
     };
@@ -143,27 +125,27 @@ export class SoloToolkitView extends ItemView {
 
     const btnOnClick = (tab: keyof typeof btns) => () => {
       this.tab = tab;
-      if (tab === "dice") this.dice.reset();
+      if (tab === 'dice') this.dice.reset();
       setCta(tab);
       this.createTab();
       updateResetBtnTooltip();
     };
-    btns.word.onClick(btnOnClick("word"));
-    btns.oracle.onClick(btnOnClick("oracle"));
-    btns.deck.onClick(btnOnClick("deck"));
-    btns.dice.onClick(btnOnClick("dice"));
+    btns.word.onClick(btnOnClick('word'));
+    btns.oracle.onClick(btnOnClick('oracle'));
+    btns.deck.onClick(btnOnClick('deck'));
+    btns.dice.onClick(btnOnClick('dice'));
   }
 
   createTab() {
     this.tabViewEl.empty();
 
-    if (this.tab === "word") {
+    if (this.tab === 'word') {
       this.word.create();
-    } else if (this.tab === "oracle") {
+    } else if (this.tab === 'oracle') {
       this.oracle.create();
-    } else if (this.tab === "deck") {
+    } else if (this.tab === 'deck') {
       this.deck.create();
-    } else if (this.tab === "dice") {
+    } else if (this.tab === 'dice') {
       this.dice.create();
     }
   }

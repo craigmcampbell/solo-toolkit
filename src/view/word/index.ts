@@ -1,1 +1,1 @@
-export { WordView } from "./view";
+export { WordView } from './view';

@@ -7,16 +7,28 @@ export const shuffle = <T>(arr: T[]) => {
   while (index != 0) {
     random = Math.floor(Math.random() * index);
     index--;
-    [arr[index], arr[random]] = [arr[random], arr[index]];
+    const indexVal = arr[index];
+    const randomVal = arr[random];
+    if (indexVal !== undefined && randomVal !== undefined) {
+      [arr[index], arr[random]] = [randomVal, indexVal];
+    }
   }
 };
 
 export function first<T>(arr: T[]): T {
-  return arr[0];
+  const value = arr[0];
+  if (value === undefined) {
+    throw new Error('Cannot get first element of empty array');
+  }
+  return value;
 }
 
 export function last<T>(arr: T[]): T {
-  return arr[arr.length - 1];
+  const value = arr[arr.length - 1];
+  if (value === undefined) {
+    throw new Error('Cannot get last element of empty array');
+  }
+  return value;
 }
 
 export function isEqual<T>(a: T[], b: T[]): boolean {
@@ -40,7 +52,8 @@ export function isHead<T>(a: T[], b: T[]): boolean {
 export function removeBy<T>(arr: T[], fn: (item: T) => boolean): T[] {
   let i = 0;
   while (i < arr.length) {
-    if (fn(arr[i])) {
+    const item = arr[i];
+    if (item !== undefined && fn(item)) {
       arr.splice(i, 1);
     } else {
       i++;

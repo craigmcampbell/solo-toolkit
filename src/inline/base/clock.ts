@@ -1,12 +1,10 @@
-import { setTooltip } from "obsidian";
-import { capitalize, identity } from "src/utils";
-import { createMenu, KNOWN_COLORS } from "./shared";
-import { BaseWidget, DomOptions } from "./types";
+import { setTooltip } from 'obsidian';
+import { capitalize, identity } from 'src/utils';
+import { createMenu, KNOWN_COLORS } from './shared';
+import { BaseWidget, DomOptions } from './types';
 
-export const CLOCK_REGEX =
-  /^`(sm|lg|s|l)?(c|cl|clock)([|,]#?[\w\d]+)*: ?([+-]?\d+\/)?\d+`$/;
-export const CLOCK_REGEX_G =
-  /`(sm|lg|s|l)?(c|cl|clock)([|,]#?[\w\d]+)*: ?([+-]?\d+\/)?\d+`/g;
+export const CLOCK_REGEX = /^`(sm|lg|s|l)?(c|cl|clock)([|,]#?[\w\d]+)*: ?([+-]?\d+\/)?\d+`$/;
+export const CLOCK_REGEX_G = /`(sm|lg|s|l)?(c|cl|clock)([|,]#?[\w\d]+)*: ?([+-]?\d+\/)?\d+`/g;
 
 const MIN_VALUE = 0;
 const MIN_MAX = 1;
@@ -19,14 +17,14 @@ const SIZE_SMALL = 40;
 const SIZE_LARGE = 80;
 
 export class ClockWidgetBase implements BaseWidget {
-  value: number;
-  max: number;
-  color: string;
-  size: number;
+  value!: number;
+  max!: number;
+  color!: string;
+  size!: number;
 
-  el: HTMLElement;
-  btnEl: HTMLElement;
-  svgEl: SVGElement;
+  el!: HTMLElement;
+  btnEl!: HTMLElement;
+  svgEl!: SVGElement;
 
   constructor(opts: { originalText: string }) {
     this.parseValue(opts.originalText);
@@ -41,20 +39,24 @@ export class ClockWidgetBase implements BaseWidget {
   private parseValue(text: string) {
     this.value = MIN_VALUE;
     this.max = MIN_MAX;
-    this.color = "";
+    this.color = '';
     this.size = SIZE_DEFAULT;
 
-    const parts = text.replace(/^`+|`+$/g, "").split(":");
+    const parts = text.replace(/^`+|`+$/g, '').split(':');
 
-    const separator = parts[0].includes("|") ? "|" : ",";
-    const params = parts[0].split(separator);
+    const part0 = parts[0];
+    if (part0 === undefined) {
+      throw new Error('Invalid clock format: missing first part');
+    }
+    const separator = part0.includes('|') ? '|' : ',';
+    const params = part0.split(separator);
     params.shift();
 
     // Legacy size
     this.size = SIZE_DEFAULT;
-    if (parts[0].startsWith("s")) {
+    if (part0.startsWith('s')) {
       this.size = SIZE_SMALL;
-    } else if (parts[0].startsWith("l")) {
+    } else if (part0.startsWith('l')) {
       this.size = SIZE_LARGE;
     }
 
@@ -66,30 +68,43 @@ export class ClockWidgetBase implements BaseWidget {
       }
     }
 
-    const split = parts[1].split("/");
+    const part1 = parts[1];
+    if (part1 === undefined) {
+      throw new Error('Invalid clock format: missing value part');
+    }
+    const split = part1.split('/');
     if (split.length > 1) {
-      this.value = parseInt(split[0].trim()) || 0;
-      this.max = parseInt(split[1].trim()) || 0;
+      const splitValue = split[0];
+      const splitMax = split[1];
+      if (splitValue === undefined || splitMax === undefined) {
+        throw new Error('Invalid clock format: missing split values');
+      }
+      this.value = parseInt(splitValue.trim()) || 0;
+      this.max = parseInt(splitMax.trim()) || 0;
     } else {
+      const splitMax = split[0];
+      if (splitMax === undefined) {
+        throw new Error('Invalid clock format: missing max value');
+      }
       this.value = 0;
-      this.max = parseInt(split[0].trim()) || 0;
+      this.max = parseInt(splitMax.trim()) || 0;
     }
   }
 
-  getText(wrap = ""): string {
+  getText(wrap = ''): string {
     return [
       wrap,
-      "clock",
-      this.color ? `,${this.color}` : "",
-      this.size !== SIZE_DEFAULT ? `,${this.size}` : "",
-      ": ",
+      'clock',
+      this.color ? `,${this.color}` : '',
+      this.size !== SIZE_DEFAULT ? `,${this.size}` : '',
+      ': ',
       this.value.toString(),
-      "/",
+      '/',
       this.max.toString(),
       wrap,
     ]
       .filter(identity)
-      .join("");
+      .join('');
   }
 
   private setValue(newValue: number) {
@@ -108,13 +123,7 @@ export class ClockWidgetBase implements BaseWidget {
     this.generateSvg();
   }
 
-  private calculatePath(
-    centerX: number,
-    centerY: number,
-    size: number,
-    index: number,
-    step: number
-  ): string {
+  private calculatePath(centerX: number, centerY: number, size: number, index: number, step: number): string {
     const angleA = -index * step + 90;
     const angleB = (-index - 1) * step + 90;
     const x = centerX;
@@ -134,7 +143,7 @@ export class ClockWidgetBase implements BaseWidget {
     const center = this.size / 2;
     const radius = center - 2;
 
-    let cssFill = "";
+    let cssFill = '';
     if (this.color) {
       if (KNOWN_COLORS.includes(this.color)) {
         cssFill = `var(--color-${this.color})`;
@@ -144,14 +153,14 @@ export class ClockWidgetBase implements BaseWidget {
     }
 
     if (this.max <= 1) {
-      const pathEl = this.svgEl.createSvg("circle", {
+      const pathEl = this.svgEl.createSvg('circle', {
         attr: {
           cx: center,
           cy: center,
           r: radius,
-          fill: this.value > 0 ? "currentColor" : "none",
-          stroke: "currentColor",
-          "stroke-width": 1.25,
+          fill: this.value > 0 ? 'currentColor' : 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.25,
         },
       });
       if (cssFill && this.value > 0) {
@@ -160,40 +169,40 @@ export class ClockWidgetBase implements BaseWidget {
     } else {
       const step = 360 / this.max;
       for (let i = 0; i < this.max; i++) {
-        const pathEl = this.svgEl.createSvg("path", {
+        const pathEl = this.svgEl.createSvg('path', {
           attr: {
             d: this.calculatePath(center, center, radius, i, step),
-            fill: this.value > i ? "currentColor" : "none",
-            stroke: "currentColor",
+            fill: this.value > i ? 'currentColor' : 'none',
+            stroke: 'currentColor',
           },
         });
         if (cssFill && this.value > i) {
           pathEl.style.fill = cssFill;
         }
       }
-      this.svgEl.createSvg("circle", {
+      this.svgEl.createSvg('circle', {
         attr: {
           cx: center,
           cy: center,
           r: radius,
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": 1.25,
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.25,
         },
       });
     }
   }
 
   generateDOM({ onFocus, onChange }: DomOptions) {
-    this.el = document.createElement("span");
-    this.el.classList.add("srt-clock");
+    this.el = document.createElement('span');
+    this.el.classList.add('srt-clock');
     setTooltip(this.el, this.value.toString(), { delay: 0 });
 
-    this.btnEl = this.el.createEl("button");
-    this.btnEl.classList.add("clickable-icon", "srt-clock-btn");
+    this.btnEl = this.el.createEl('button');
+    this.btnEl.classList.add('clickable-icon', 'srt-clock-btn');
 
-    this.svgEl = this.btnEl.createSvg("svg", {
-      cls: "srt-clock-svg",
+    this.svgEl = this.btnEl.createSvg('svg', {
+      cls: 'srt-clock-svg',
       attr: {
         width: this.size || 50,
         height: this.size || 50,
@@ -204,43 +213,43 @@ export class ClockWidgetBase implements BaseWidget {
 
     const menu = createMenu([
       {
-        title: "Advance",
+        title: 'Advance',
         onClick: () => {
           this.addValue(1);
           onChange?.();
         },
       },
       {
-        title: "Subtract",
+        title: 'Subtract',
         onClick: () => {
           this.addValue(-1);
           onChange?.();
         },
       },
-      "-",
+      '-',
       {
-        title: "Fill",
+        title: 'Fill',
         onClick: () => {
           this.setValue(this.max);
           onChange?.();
         },
       },
       {
-        title: "Reset",
+        title: 'Reset',
         onClick: () => {
           this.setValue(0);
           onChange?.();
         },
       },
-      "-",
+      '-',
       {
-        title: "Color",
+        title: 'Color',
         subMenu: [
           {
-            title: "Default",
-            checked: this.color === "",
+            title: 'Default',
+            checked: this.color === '',
             onClick: () => {
-              this.color = "";
+              this.color = '';
               onChange?.();
             },
           },
@@ -255,10 +264,10 @@ export class ClockWidgetBase implements BaseWidget {
         ],
       },
       {
-        title: "Size",
+        title: 'Size',
         subMenu: [
           {
-            title: "Default",
+            title: 'Default',
             checked: this.size === SIZE_DEFAULT,
             onClick: () => {
               this.size = SIZE_DEFAULT;
@@ -266,7 +275,7 @@ export class ClockWidgetBase implements BaseWidget {
             },
           },
           {
-            title: "Small",
+            title: 'Small',
             checked: this.size === SIZE_SMALL,
             onClick: () => {
               this.size = SIZE_SMALL;
@@ -274,23 +283,23 @@ export class ClockWidgetBase implements BaseWidget {
             },
           },
           {
-            title: "Large",
+            title: 'Large',
             checked: this.size === SIZE_LARGE,
             onClick: () => {
               this.size = SIZE_LARGE;
               onChange?.();
             },
           },
-          "-",
+          '-',
           {
-            title: "Increase",
+            title: 'Increase',
             onClick: () => {
               this.size += 8;
               onChange?.();
             },
           },
           {
-            title: "Decrease",
+            title: 'Decrease',
             onClick: () => {
               this.size -= 8;
               onChange?.();
@@ -298,10 +307,10 @@ export class ClockWidgetBase implements BaseWidget {
           },
         ],
       },
-      onFocus ? "-" : undefined,
+      onFocus ? '-' : undefined,
       onFocus
         ? {
-            title: "Edit",
+            title: 'Edit',
             onClick: () => {
               onFocus();
             },

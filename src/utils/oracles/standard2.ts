@@ -1,21 +1,17 @@
-import { random, randomFrom } from "../dice";
-import { capitalize } from "../helpers";
-import { Oracle, BaseOracle, Word } from "./shared";
+import { random, randomFrom } from '../dice';
+import { capitalize } from '../helpers';
+import { Oracle, BaseOracle, Word } from './shared';
 
 const answers: Record<number, Word[]> = {
-  6: ["yes", "and"],
-  5: ["yes"],
-  4: ["yes", "but"],
-  3: ["no", "but"],
-  2: ["no"],
-  1: ["no", "and"],
+  6: ['yes', 'and'],
+  5: ['yes'],
+  4: ['yes', 'but'],
+  3: ['no', 'but'],
+  2: ['no'],
+  1: ['no', 'and'],
 };
 
-const EVENT_TYPES = [
-  ["positive", "negative", "neutral"],
-  ["character", "faction", "environment"],
-  ["event"],
-];
+const EVENT_TYPES = [['positive', 'negative', 'neutral'], ['character', 'faction', 'environment'], ['event']];
 
 export class Standard2Oracle extends BaseOracle implements Oracle {
   eventCounter = 0;
@@ -35,10 +31,14 @@ export class Standard2Oracle extends BaseOracle implements Oracle {
       }
     }
 
-    const words: Word[] = [...answers[id]];
+    const answerWords = answers[id];
+    if (answerWords === undefined) {
+      throw new Error(`Invalid answer id: ${id}`);
+    }
+    const words: Word[] = [...answerWords];
 
     let answer = this.formatAnswer(this.joinAnswer(words));
-    if (event) answer += " + " + this.event();
+    if (event) answer += ' + ' + this.event();
 
     return answer;
   }
@@ -49,14 +49,14 @@ export class Standard2Oracle extends BaseOracle implements Oracle {
 
   private event(): string {
     if (this.eventsEnabled) {
-      return EVENT_TYPES.map((words) => randomFrom(words)).join(" ");
+      return EVENT_TYPES.map((words) => randomFrom(words)).join(' ');
     } else {
-      return this.getWord("event");
+      return this.getWord('event');
     }
   }
 
   private joinAnswer(words: Word[]): string {
-    const result = words.map((word) => this.getWord(word)).join(" ");
+    const result = words.map((word) => this.getWord(word)).join(' ');
     return capitalize(result);
   }
 

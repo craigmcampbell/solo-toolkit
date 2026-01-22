@@ -1,4 +1,4 @@
-import { base64ToArrayBuffer, Vault } from "obsidian";
+import { base64ToArrayBuffer, Vault } from 'obsidian';
 
 const deckMemo: Record<string, string[]> = {};
 
@@ -10,7 +10,7 @@ export const exportDeck = async (opts: {
 }) => {
   const { vault, basePath, folderName, data } = opts;
 
-  const path = `${basePath}/${folderName}`.replace(/\/\/+/g, "/");
+  const path = `${basePath}/${folderName}`.replace(/\/\/+/g, '/');
 
   const adapter = vault.adapter;
 
@@ -21,15 +21,16 @@ export const exportDeck = async (opts: {
       Object.keys(data)
         .filter((key) => {
           const filename = `${key}.png`;
-          return !existingFiles.files?.includes(path + "/" + filename);
+          return !existingFiles.files?.includes(path + '/' + filename);
         })
         .map(async (key) => {
           const filename = `${key}.png`;
-          return adapter.writeBinary(
-            path + "/" + filename,
-            base64ToArrayBuffer(data[key].trim())
-          );
-        })
+          const dataValue = data[key];
+          if (dataValue === undefined) {
+            throw new Error(`Missing data for key: ${key}`);
+          }
+          return adapter.writeBinary(path + '/' + filename, base64ToArrayBuffer(dataValue.trim()));
+        }),
     );
     deckMemo[folderName] = Object.keys(data);
   } catch (error) {

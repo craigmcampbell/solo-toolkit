@@ -73,13 +73,13 @@ const context = await esbuild.context({
 // Function to copy files to test vault
 function copyToTestVault() {
   const testVaultPath = "./test-vault/.obsidian/plugins/solo-rpg-toolkit";
-  
+
   try {
     // Ensure the directory exists
     if (!fs.existsSync(testVaultPath)) {
       fs.mkdirSync(testVaultPath, { recursive: true });
     }
-    
+
     // Copy main.js
     const mainJsSource = "./dist/main.js";
     const mainJsDest = path.join(testVaultPath, "main.js");
@@ -87,7 +87,7 @@ function copyToTestVault() {
       fs.copyFileSync(mainJsSource, mainJsDest);
       console.log(`✓ Copied main.js to test vault`);
     }
-    
+
     // Copy styles.css
     const stylesSource = "./dist/styles.css";
     const stylesDest = path.join(testVaultPath, "styles.css");
@@ -95,7 +95,7 @@ function copyToTestVault() {
       fs.copyFileSync(stylesSource, stylesDest);
       console.log(`✓ Copied styles.css to test vault`);
     }
-    
+
     // Copy manifest.json
     const manifestSource = "./manifest.json";
     const manifestDest = path.join(testVaultPath, "manifest.json");
@@ -103,7 +103,7 @@ function copyToTestVault() {
       fs.copyFileSync(manifestSource, manifestDest);
       console.log(`✓ Copied manifest.json to test vault`);
     }
-    
+
     console.log(`✓ Test vault deployment complete`);
   } catch (error) {
     console.error(`✗ Error copying to test vault:`, error);

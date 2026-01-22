@@ -1,6 +1,6 @@
-import { App, TFile } from "obsidian";
-import { replaceInFile } from "src/utils/plugin";
-import { TrackWidgetBase, TRACK_REGEX, TRACK_REGEX_G } from "../base";
+import { App, TFile } from 'obsidian';
+import { replaceInFile } from 'src/utils/plugin';
+import { TrackWidgetBase, TRACK_REGEX, TRACK_REGEX_G } from '../base';
 
 export { TRACK_REGEX };
 
@@ -36,7 +36,7 @@ export class TrackWidget {
       regex: TRACK_REGEX_G,
       lineStart: this.lineStart,
       lineEnd: this.lineEnd,
-      newValue: this.base.getText("`"),
+      newValue: this.base.getText('`'),
       replaceIndex: this.index,
     });
   }

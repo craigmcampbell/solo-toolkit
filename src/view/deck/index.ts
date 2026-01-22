@@ -1,1 +1,1 @@
-export { DeckView } from "./view";
+export { DeckView } from './view';

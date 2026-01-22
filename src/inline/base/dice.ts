@@ -1,7 +1,7 @@
-import { setTooltip } from "obsidian";
-import { capitalize, identity, nrandom, rollIntervals } from "src/utils";
-import { createMenu, KNOWN_COLORS } from "./shared";
-import { BaseWidget, DomOptions } from "./types";
+import { setTooltip } from 'obsidian';
+import { capitalize, identity, nrandom, rollIntervals } from 'src/utils';
+import { createMenu, KNOWN_COLORS } from './shared';
+import { BaseWidget, DomOptions } from './types';
 
 export const DICE_REGEX =
   /^`!?(sm|lg|s|l)?(\d+)?d(4|6|8|10|12|20|100|F)([+-]\d+)?([|,]#?[\w\d]+)*(( = |: )[+-]?\d+)?`$/;
@@ -16,21 +16,21 @@ const SIZE_LARGE = 52;
 let rollLock = false;
 
 export class DiceWidgetBase implements BaseWidget {
-  type: "num" | "fudge" = "num";
+  type: 'num' | 'fudge' = 'num';
 
-  disabled: boolean;
-  quantity: number;
+  disabled!: boolean;
+  quantity!: number;
   min: number = 1;
-  max: number;
-  add: number;
-  value: number;
-  color: string;
-  size: number;
-  explicit: boolean;
+  max!: number;
+  add!: number;
+  value!: number;
+  color!: string;
+  size!: number;
+  explicit!: boolean;
 
-  el: HTMLElement;
-  svgEl: SVGElement;
-  valueEl: HTMLElement;
+  el!: HTMLElement;
+  svgEl!: SVGElement;
+  valueEl!: HTMLElement;
 
   constructor(opts: { originalText: string }) {
     this.parseValue(opts.originalText);
@@ -40,7 +40,7 @@ export class DiceWidgetBase implements BaseWidget {
 
   private parseValue(text: string) {
     this.disabled = false;
-    this.color = "";
+    this.color = '';
     this.size = SIZE_DEFAULT;
     this.quantity = 1;
     this.min = 1;
@@ -48,22 +48,26 @@ export class DiceWidgetBase implements BaseWidget {
     this.value = 20;
     this.explicit = false;
 
-    const normalized = text.replace(/^`+|`+$/g, "");
+    const normalized = text.replace(/^`+|`+$/g, '');
 
     // Split text into parts
-    const [controlWithParams, value] = normalized.split(
-      normalized.includes("=") ? " = " : ": "
-    );
-    const separator = controlWithParams.includes("|") ? "|" : ",";
+    const [controlWithParams, value] = normalized.split(normalized.includes('=') ? ' = ' : ': ');
+    if (controlWithParams === undefined) {
+      throw new Error('Invalid dice format: missing control');
+    }
+    const separator = controlWithParams.includes('|') ? '|' : ',';
     const params: string[] = controlWithParams.split(separator);
     const control: string = params.shift()!;
+    if (control === undefined) {
+      throw new Error('Invalid dice format: missing control after shift');
+    }
 
     const cMatch = control.match(/(!)?(sm|lg|s|l)?(\d+)?d(\d+|F)([+-]\d+)?/);
     const cDisabled = !!cMatch?.[1];
-    const cSize = cMatch?.[2] || "";
-    const cQuantity = parseInt(cMatch?.[3] || "");
-    const cMax = parseInt(cMatch?.[4] || "");
-    const cAdd = parseInt(cMatch?.[5] || "");
+    const cSize = cMatch?.[2] || '';
+    const cQuantity = parseInt(cMatch?.[3] || '');
+    const cMax = parseInt(cMatch?.[4] || '');
+    const cAdd = parseInt(cMatch?.[5] || '');
 
     this.disabled = cDisabled;
     this.quantity = cQuantity || 1;
@@ -71,9 +75,9 @@ export class DiceWidgetBase implements BaseWidget {
     // Legacy size
     this.size = SIZE_DEFAULT;
     if (cSize) {
-      if (cSize.startsWith("s")) {
+      if (cSize.startsWith('s')) {
         this.size = SIZE_SMALL;
-      } else if (cSize.startsWith("l")) {
+      } else if (cSize.startsWith('l')) {
         this.size = SIZE_LARGE;
       }
     }
@@ -81,20 +85,20 @@ export class DiceWidgetBase implements BaseWidget {
     this.quantity = cQuantity || 1;
     this.max = cMax || 20;
     this.add = cAdd || 0;
-    this.value = parseInt(value || "") || this.quantity * this.max + this.add;
+    this.value = parseInt(value || '') || this.quantity * this.max + this.add;
 
-    if (cMatch?.[4] === "F") {
-      this.type = "fudge";
+    if (cMatch?.[4] === 'F') {
+      this.type = 'fudge';
       this.min = -1;
       this.max = 1;
-      this.value = parseInt(value || "") || 0;
+      this.value = parseInt(value || '') || 0;
     }
 
     if (params) {
       for (const param of params) {
         if (param.match(/^\d+$/)) {
           this.size = parseInt(param) || this.size;
-        } else if (param === "show") {
+        } else if (param === 'show') {
           this.explicit = true;
         } else {
           this.color = param;
@@ -112,9 +116,9 @@ export class DiceWidgetBase implements BaseWidget {
   private toggleDisable() {
     this.disabled = !this.disabled;
     if (this.disabled) {
-      this.el.classList.add("srt-dice-disabled");
+      this.el.classList.add('srt-dice-disabled');
     } else {
-      this.el.classList.remove("srt-dice-disabled");
+      this.el.classList.remove('srt-dice-disabled');
     }
   }
 
@@ -125,43 +129,43 @@ export class DiceWidgetBase implements BaseWidget {
   private updateValue() {
     let value = this.value.toString();
 
-    if (this.type === "fudge") {
-      this.valueEl.classList.remove("srt-dice-fudge-single");
+    if (this.type === 'fudge') {
+      this.valueEl.classList.remove('srt-dice-fudge-single');
       if (this.value === -1) {
-        value = "-";
-        this.valueEl.classList.add("srt-dice-fudge-single");
+        value = '-';
+        this.valueEl.classList.add('srt-dice-fudge-single');
       } else if (this.value === 1) {
-        value = "+";
-        this.valueEl.classList.add("srt-dice-fudge-single");
+        value = '+';
+        this.valueEl.classList.add('srt-dice-fudge-single');
       } else if (this.value < 0) {
         value = this.value.toString();
       } else if (this.value > 0) {
         value = `+${this.value}`;
       } else {
-        value = " ";
+        value = ' ';
       }
     }
 
     this.valueEl.innerText = value;
   }
 
-  getText(wrap = ""): string {
+  getText(wrap = ''): string {
     return [
       wrap,
-      this.disabled ? "!" : "",
-      this.quantity > 1 ? this.quantity : "",
-      "d",
-      this.type === "fudge" ? "F" : this.max,
-      this.add ? (this.add > 0 ? `+${this.add}` : this.add) : "",
-      this.color ? `,${this.color}` : "",
-      this.size !== SIZE_DEFAULT ? `,${this.size}` : "",
-      this.explicit ? ",show" : "",
-      ": ",
+      this.disabled ? '!' : '',
+      this.quantity > 1 ? this.quantity : '',
+      'd',
+      this.type === 'fudge' ? 'F' : this.max,
+      this.add ? (this.add > 0 ? `+${this.add}` : this.add) : '',
+      this.color ? `,${this.color}` : '',
+      this.size !== SIZE_DEFAULT ? `,${this.size}` : '',
+      this.explicit ? ',show' : '',
+      ': ',
       this.value.toString(),
       wrap,
     ]
       .filter(identity)
-      .join("");
+      .join('');
   }
 
   private generateSvg() {
@@ -171,7 +175,7 @@ export class DiceWidgetBase implements BaseWidget {
     const width = center - 3;
 
     const angles: number[] = [];
-    if (this.type === "num") {
+    if (this.type === 'num') {
       switch (this.max) {
         case 4:
           angles.push(-90, 30, 150);
@@ -192,7 +196,7 @@ export class DiceWidgetBase implements BaseWidget {
           angles.push(-90, -30, 30, 90, 150, 210);
           break;
       }
-    } else if (this.type === "fudge") {
+    } else if (this.type === 'fudge') {
       angles.push(-45, 45, 135, 225);
     }
 
@@ -213,18 +217,18 @@ export class DiceWidgetBase implements BaseWidget {
       return `${x.toFixed(4)} ${y.toFixed(4)}`;
     });
 
-    const pathEl = this.svgEl.createSvg("path", {
+    const pathEl = this.svgEl.createSvg('path', {
       attr: {
-        d: `M${points.join("L")}Z`,
-        "stroke-linejoin": "round",
-        "stroke-width": 5,
-        stroke: "currentColor",
-        fill: "currentColor",
+        d: `M${points.join('L')}Z`,
+        'stroke-linejoin': 'round',
+        'stroke-width': 5,
+        stroke: 'currentColor',
+        fill: 'currentColor',
       },
     });
 
     if (this.color) {
-      let cssValue = this.color.replace(/[|,]/, "");
+      let cssValue = this.color.replace(/[|,]/, '');
       if (KNOWN_COLORS.includes(cssValue)) {
         cssValue = `var(--color-${cssValue})`;
       }
@@ -234,25 +238,25 @@ export class DiceWidgetBase implements BaseWidget {
   }
 
   generateDOM({ onFocus, onChange }: DomOptions) {
-    this.el = document.createElement("span");
-    this.el.classList.add("srt-dice", `srt-dice-${this.type}`);
+    this.el = document.createElement('span');
+    this.el.classList.add('srt-dice', `srt-dice-${this.type}`);
     if (this.disabled) {
-      this.el.classList.add("srt-dice-disabled");
+      this.el.classList.add('srt-dice-disabled');
     }
 
     const sizeText = [
-      this.quantity > 1 ? this.quantity : "",
-      "d",
-      this.type === "fudge" ? "F" : this.max,
-      this.add ? (this.add > 0 ? `+${this.add}` : this.add) : "",
+      this.quantity > 1 ? this.quantity : '',
+      'd',
+      this.type === 'fudge' ? 'F' : this.max,
+      this.add ? (this.add > 0 ? `+${this.add}` : this.add) : '',
     ]
       .filter(identity)
-      .join("");
+      .join('');
     setTooltip(this.el, sizeText, { delay: 0 });
 
     if (this.explicit) {
-      const expEl = this.el.createEl("span");
-      expEl.classList.add("srt-dice-size");
+      const expEl = this.el.createEl('span');
+      expEl.classList.add('srt-dice-size');
       expEl.innerText = `${sizeText} = `;
 
       expEl.onclick = (event) => {
@@ -262,11 +266,11 @@ export class DiceWidgetBase implements BaseWidget {
       };
     }
 
-    const diceEl = this.el.createEl("span");
-    diceEl.classList.add("srt-dice-btn-container");
+    const diceEl = this.el.createEl('span');
+    diceEl.classList.add('srt-dice-btn-container');
 
-    this.svgEl = diceEl.createSvg("svg", {
-      cls: "srt-dice-svg",
+    this.svgEl = diceEl.createSvg('svg', {
+      cls: 'srt-dice-svg',
       attr: {
         width: this.size || 26,
         height: this.size || 26,
@@ -275,13 +279,13 @@ export class DiceWidgetBase implements BaseWidget {
 
     this.generateSvg();
 
-    this.valueEl = diceEl.createEl("button");
-    this.valueEl.classList.add("clickable-icon", "srt-dice-btn");
+    this.valueEl = diceEl.createEl('button');
+    this.valueEl.classList.add('clickable-icon', 'srt-dice-btn');
     this.updateValue();
 
     const menu = createMenu([
       {
-        title: "Roll",
+        title: 'Roll',
         disabled: this.disabled,
         onClick: () => {
           rollLock = true;
@@ -291,15 +295,15 @@ export class DiceWidgetBase implements BaseWidget {
           }, 320);
         },
       },
-      "-",
+      '-',
       {
-        title: "Color",
+        title: 'Color',
         subMenu: [
           {
-            title: "Default",
-            checked: this.color === "",
+            title: 'Default',
+            checked: this.color === '',
             onClick: () => {
-              this.color = "";
+              this.color = '';
               onChange?.();
             },
           },
@@ -314,10 +318,10 @@ export class DiceWidgetBase implements BaseWidget {
         ],
       },
       {
-        title: "Size",
+        title: 'Size',
         subMenu: [
           {
-            title: "Default",
+            title: 'Default',
             checked: this.size === SIZE_DEFAULT,
             onClick: () => {
               this.size = SIZE_DEFAULT;
@@ -325,7 +329,7 @@ export class DiceWidgetBase implements BaseWidget {
             },
           },
           {
-            title: "Small",
+            title: 'Small',
             checked: this.size === SIZE_SMALL,
             onClick: () => {
               this.size = SIZE_SMALL;
@@ -333,23 +337,23 @@ export class DiceWidgetBase implements BaseWidget {
             },
           },
           {
-            title: "Large",
+            title: 'Large',
             checked: this.size === SIZE_LARGE,
             onClick: () => {
               this.size = SIZE_LARGE;
               onChange?.();
             },
           },
-          "-",
+          '-',
           {
-            title: "Increase",
+            title: 'Increase',
             onClick: () => {
               this.size += 8;
               onChange?.();
             },
           },
           {
-            title: "Decrease",
+            title: 'Decrease',
             onClick: () => {
               this.size -= 8;
               onChange?.();
@@ -358,7 +362,7 @@ export class DiceWidgetBase implements BaseWidget {
         ],
       },
       {
-        title: "Show dice",
+        title: 'Show dice',
         checked: this.explicit,
         onClick: () => {
           this.toggleExplicit();
@@ -366,17 +370,17 @@ export class DiceWidgetBase implements BaseWidget {
         },
       },
       {
-        title: "Lock",
+        title: 'Lock',
         checked: this.disabled,
         onClick: () => {
           this.toggleDisable();
           onChange?.();
         },
       },
-      onFocus ? "-" : undefined,
+      onFocus ? '-' : undefined,
       onFocus
         ? {
-            title: "Edit",
+            title: 'Edit',
             onClick: () => {
               onFocus();
             },
@@ -389,8 +393,9 @@ export class DiceWidgetBase implements BaseWidget {
       this.roll();
 
       i++;
-      if (rollIntervals[i]) {
-        setTimeout(reroll, rollIntervals[i] * 0.5);
+      const interval = rollIntervals[i];
+      if (interval !== undefined) {
+        setTimeout(reroll, interval * 0.5);
       } else {
         i = 0;
         onChange?.();
